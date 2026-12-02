@@ -4,6 +4,9 @@ Notable project changes are recorded here.
 
 ## Unreleased
 
+- Added clear HUD warnings when time or integrity becomes critically low.
+- Added current stage progress to the mission header.
+
 - Added an in-game sound toggle that mutes and restores both synthesized effects and the ambient audio layer.
 
 - Moved the integrity meter into the main HUD so it stays aligned with the other stats across screen sizes.
