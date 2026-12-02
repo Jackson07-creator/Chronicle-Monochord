@@ -1075,6 +1075,14 @@ function resumeGame() {
     animation = requestAnimationFrame(draw);
 }
 
+// Pause automatically when the player switches tabs or minimizes the browser.
+// The player can resume manually when they return.
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden && running && !transitioning) {
+        pauseGame();
+    }
+});
+
 // =====================================================
 // RESTART
 // =====================================================
