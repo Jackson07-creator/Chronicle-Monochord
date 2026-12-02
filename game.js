@@ -53,6 +53,7 @@ let viewHeight = 0;
 let pixelRatio = 1;
 
 let backgroundCanvas = null;
+const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const gravityNames = ["DOWN", "LEFT", "UP", "RIGHT"];
 
@@ -743,6 +744,9 @@ function updateInk(dt, w, h) {
 // =====================================================
 
 function createParticles(x, y, count) {
+    // Respect the operating system's reduced-motion preference.
+    if (reducedMotionQuery.matches) return;
+
     const available = Math.max(0, 100 - particles.length);
     const amount = Math.min(count, available);
 
@@ -1025,7 +1029,7 @@ function draw(now) {
 
     ctx.save();
 
-    if (shake > 0) {
+    if (shake > 0 && !reducedMotionQuery.matches) {
         ctx.translate(
             (Math.random() - 0.5) * shake,
             (Math.random() - 0.5) * shake
