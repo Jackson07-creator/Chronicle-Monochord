@@ -50,6 +50,7 @@ The gravity label cycles through four directions after each fifth bridge action.
 - `index.html` — game screens, mission selection, HUD, and controls.
 - `style.css` — layout, typography, responsive rules, and accessibility styles.
 - `game.js` — canvas rendering, puzzle logic, input, audio, hazards, and game state.
+- `favicon.svg` — custom monochord icon displayed in the browser tab.
 
 ## Technology
 
