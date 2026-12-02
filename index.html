@@ -1,52 +1,55 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#08090d">
+    <meta name="description" content="Chronicle Monochord is a challenging browser puzzle about restoring ancient musical frequencies.">
     <title>Chronicle Monochord</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <div id="menu" class="screen active">
-        <div class="menu-bg"></div>
+    <main id="menu" class="screen active">
+        <div class="menu-bg" aria-hidden="true"></div>
         <div class="menu-content">
             <p class="eyebrow">AN ANCIENT FREQUENCY • 0713</p>
             <h1>CHRONICLE<br><span>MONOCHORD</span></h1>
             <p class="subtitle">THE LOST FREQUENCY</p>
-            <button onclick="showLevels()">START EXPERIENCE</button>
-            <button class="secondary" onclick="showInstructions()">HOW TO PLAY</button>
+            <button type="button" onclick="showLevels()">START EXPERIENCE</button>
+            <button type="button" class="secondary" onclick="showInstructions()">HOW TO PLAY</button>
             <p class="footer">A WORLD WRITTEN IN SOUND</p>
         </div>
-    </div>
+    </main>
 
-    <div id="levels" class="screen">
+    <section id="levels" class="screen" aria-label="Mission selection">
         <h1>SELECT MISSION</h1>
         <div class="level-buttons">
-            <button onclick="startGame(1)">01 — THE FIRST FREQUENCY</button>
-            <button onclick="startGame(2)">02 — THE FINAL CHRONICLE</button>
+            <button type="button" onclick="startGame(1)">01 — THE FIRST FREQUENCY</button>
+            <button type="button" onclick="startGame(2)">02 — THE FINAL CHRONICLE</button>
         </div>
-        <button class="secondary" onclick="showMenu()">BACK</button>
-    </div>
+        <button type="button" class="secondary" onclick="showMenu()">BACK</button>
+    </section>
 
-    <div id="instructions" class="screen">
+    <section id="instructions" class="screen" aria-label="How to play">
         <h1>HOW TO PLAY</h1>
         <p>Move the golden bridge to align the vibrating string.</p>
         <p>Match the target ratio shown on screen.</p>
-        <p>Gravity rotates after every five actions.</p>
-        <p>Avoid the fading ink hazards.</p>
-        <p>Drag the bridge with your mouse or use arrow keys.</p>
-        <button onclick="showMenu()">BACK</button>
-    </div>
+        <p>The gravity indicator rotates after every five actions.</p>
+        <p>Avoid the moving ink hazards in the final mission.</p>
+        <p>Use A / D or the left / right arrow keys to move the bridge.</p>
+        <p>W / S and the up / down arrow keys are also supported.</p>
+        <p>You can also drag the bridge with your mouse or touch screen.</p>
+        <button type="button" onclick="showMenu()">BACK</button>
+    </section>
 
-    <div id="game" class="screen">
+    <section id="game" class="screen" aria-label="Game area">
         <header>
             <div>
                 <h2>CHRONICLE <span>MONOCHORD</span></h2>
                 <p id="mission">MISSION 01</p>
             </div>
-            <div class="stats">
+            <div class="stats" aria-live="polite">
                 <span>ACTIONS: <b id="actions">0</b></span>
                 <span>GRAVITY: <b id="gravity">DOWN</b></span>
                 <span>TIME: <b id="timer">90</b></span>
@@ -59,28 +62,28 @@
             <div>LEVEL <strong id="level">01</strong></div>
         </div>
 
-        <canvas id="gameCanvas"></canvas>
+        <canvas id="gameCanvas" role="img" aria-label="Monochord puzzle board. Move the golden bridge to the green target marker."></canvas>
 
         <div class="game-controls">
-            <p>← → / ↑ ↓ MOVE BRIDGE • MOUSE DRAG TO POSITION</p>
-            <button onclick="pauseGame()">PAUSE</button>
-            <button onclick="restartLevel()">RESTART</button>
-            <button onclick="showMenu()">EXIT</button>
+            <p>A / D OR ← / → MOVE • W / S ALSO SUPPORTED • DRAG TO POSITION</p>
+            <button type="button" onclick="pauseGame()">PAUSE</button>
+            <button type="button" onclick="restartLevel()">RESTART</button>
+            <button type="button" onclick="showMenu()">EXIT</button>
         </div>
-    </div>
+    </section>
 
-    <div id="result" class="screen">
+    <section id="result" class="screen" aria-label="Mission result">
         <h1 id="resultTitle">MISSION COMPLETE</h1>
         <p id="resultText">The frequency has been restored.</p>
-        <button onclick="nextLevel()">CONTINUE</button>
-        <button class="secondary" onclick="showMenu()">MAIN MENU</button>
-    </div>
+        <button type="button" onclick="nextLevel()">CONTINUE</button>
+        <button type="button" class="secondary" onclick="showMenu()">MAIN MENU</button>
+    </section>
 
-    <div id="pause" class="screen">
+    <section id="pause" class="screen" aria-label="Paused game">
         <h1>GAME PAUSED</h1>
-        <button onclick="resumeGame()">RESUME</button>
-        <button class="secondary" onclick="showMenu()">EXIT</button>
-    </div>
+        <button type="button" onclick="resumeGame()">RESUME</button>
+        <button type="button" class="secondary" onclick="showMenu()">EXIT</button>
+    </section>
 
     <script src="game.js"></script>
 </body>
