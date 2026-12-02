@@ -4,6 +4,11 @@ Notable project changes are recorded here.
 
 ## Unreleased
 
+- Reduced canvas particles and screen shake when the operating system requests reduced motion.
+- Added pointer-capture and window-focus cleanup to prevent a stuck drag interaction.
+- Added a custom monochord favicon and linked it from the page metadata.
+- Suspend Web Audio while the tab is in the background and resume it when gameplay resumes.
+
 - Automatically pause an active game when the browser tab becomes hidden, so players do not lose time while away.
 - Improved the instructions screen on short displays so its content can scroll instead of being clipped.
 
