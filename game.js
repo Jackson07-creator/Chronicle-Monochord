@@ -130,7 +130,7 @@ function startAmbient() {
 
         osc.type = "sine";
         osc.frequency.value = freq;
-        gain.gain.value = (soundEnabled ? 0.012 : 0) / (i + 1);
+        gain.gain.value = 0.012 / (i + 1);
 
         osc.connect(gain);
         gain.connect(masterGain);
