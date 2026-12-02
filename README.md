@@ -29,7 +29,7 @@ No package installation or external game assets are required.
 | W or Up Arrow | Move bridge right |
 | S or Down Arrow | Move bridge left |
 | Mouse / touch | Drag or tap to position the bridge |
-| Escape | Pause the game |
+| Sound toggle | Turn game audio on or off |\n| Escape | Pause the game |
 
 The bridge moves along a single horizontal track, so W/A and S/D are mapped to the same two directions rather than controlling a separate character.
 
