@@ -34,6 +34,7 @@ let transitionTimeout = null;
 let audioContext = null;
 let masterGain = null;
 let ambientNodes = [];
+let soundEnabled = true;
 
 let particles = [];
 let ink = [];
@@ -92,14 +93,14 @@ function initAudio() {
     audioContext = new AudioClass();
     masterGain = audioContext.createGain();
 
-    masterGain.gain.value = 0.2;
+    masterGain.gain.value = soundEnabled ? 0.2 : 0;
     masterGain.connect(audioContext.destination);
 
     startAmbient();
 }
 
 function tone(freq, duration, type = "sine", volume = 0.12) {
-    if (!audioContext || !masterGain) return;
+    if (!soundEnabled || !audioContext || !masterGain) return;
 
     const oscillator = audioContext.createOscillator();
     const gain = audioContext.createGain();
@@ -129,7 +130,7 @@ function startAmbient() {
 
         osc.type = "sine";
         osc.frequency.value = freq;
-        gain.gain.value = 0.012 / (i + 1);
+        gain.gain.value = (soundEnabled ? 0.012 : 0) / (i + 1);
 
         osc.connect(gain);
         gain.connect(masterGain);
@@ -152,6 +153,24 @@ function stopAmbient() {
     });
 
     ambientNodes = [];
+}
+
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+
+    if (masterGain && audioContext) {
+        masterGain.gain.setTargetAtTime(
+            soundEnabled ? 0.2 : 0,
+            audioContext.currentTime,
+            0.04
+        );
+    }
+
+    const button = $("soundToggle");
+    if (button) {
+        button.textContent = soundEnabled ? "SOUND: ON" : "SOUND: OFF";
+        button.setAttribute("aria-pressed", String(soundEnabled));
+    }
 }
 
 function movementSound() {
