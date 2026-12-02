@@ -166,11 +166,13 @@ function toggleSound() {
         );
     }
 
-    const button = $("soundToggle");
-    if (button) {
+    ["soundToggle", "pauseSoundToggle"].forEach(id => {
+        const button = $(id);
+        if (!button) return;
+
         button.textContent = soundEnabled ? "SOUND: ON" : "SOUND: OFF";
         button.setAttribute("aria-pressed", String(soundEnabled));
-    }
+    });
 }
 
 function movementSound() {
