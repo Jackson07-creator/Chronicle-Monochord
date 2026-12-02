@@ -4,6 +4,8 @@ Notable project changes are recorded here.
 
 ## Unreleased
 
+- Moved the integrity meter into the main HUD so it stays aligned with the other stats across screen sizes.
+
 - Reduced canvas particles and screen shake when the operating system requests reduced motion.
 - Added pointer-capture and window-focus cleanup to prevent a stuck drag interaction.
 - Added a custom monochord favicon and linked it from the page metadata.
