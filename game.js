@@ -209,6 +209,14 @@ function showScreen(id) {
     });
 
     $(id).classList.add("active");
+
+    ["soundToggle", "pauseSoundToggle"].forEach(buttonId => {
+        const button = $(buttonId);
+        if (!button) return;
+
+        button.textContent = soundEnabled ? "SOUND: ON" : "SOUND: OFF";
+        button.setAttribute("aria-pressed", String(soundEnabled));
+    });
 }
 
 function stopGameProcesses() {
