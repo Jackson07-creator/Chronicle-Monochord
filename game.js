@@ -33,6 +33,7 @@ let transitionTimeout = null;
 
 let audioContext = null;
 let masterGain = null;
+let ambientNodes = [];
 
 let particles = [];
 let ink = [];
@@ -74,6 +75,11 @@ function initAudio() {
         if (audioContext.state === "suspended") {
             audioContext.resume();
         }
+
+        if (ambientNodes.length === 0) {
+            startAmbient();
+        }
+
         return;
     }
 
@@ -114,7 +120,7 @@ function tone(freq, duration, type = "sine", volume = 0.12) {
 }
 
 function startAmbient() {
-    if (!audioContext) return;
+    if (!audioContext || ambientNodes.length > 0) return;
 
     [55, 82, 110].forEach((freq, i) => {
         const osc = audioContext.createOscillator();
@@ -126,9 +132,25 @@ function startAmbient() {
 
         osc.connect(gain);
         gain.connect(masterGain);
-
         osc.start();
+
+        ambientNodes.push({ osc, gain });
     });
+}
+
+function stopAmbient() {
+    if (!audioContext || ambientNodes.length === 0) return;
+
+    const now = audioContext.currentTime;
+
+    ambientNodes.forEach(({ osc, gain }) => {
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setValueAtTime(gain.gain.value, now);
+        gain.gain.linearRampToValueAtTime(0.0001, now + 0.12);
+        osc.stop(now + 0.14);
+    });
+
+    ambientNodes = [];
 }
 
 function movementSound() {
@@ -177,6 +199,8 @@ function stopGameProcesses() {
     animation = null;
     timerInterval = null;
     transitionTimeout = null;
+
+    stopAmbient();
 }
 
 function showMenu() {
