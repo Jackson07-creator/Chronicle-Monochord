@@ -189,6 +189,12 @@ header p {
     color: #f3ad74;
 }
 
+/* Surface time and integrity warnings without relying on animation. */
+.time-warning,
+.integrity-warning {
+    color: #ff7777 !important;
+}
+
 .game-info {
     width: 100%;
     display: flex;
