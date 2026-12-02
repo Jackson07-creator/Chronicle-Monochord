@@ -630,6 +630,15 @@ canvas.addEventListener("pointercancel", () => {
     dragging = false;
 });
 
+canvas.addEventListener("lostpointercapture", () => {
+    dragging = false;
+});
+
+// Release drag state if the browser window loses focus mid-drag.
+window.addEventListener("blur", () => {
+    dragging = false;
+});
+
 function updateBridgeFromPointer(e, force) {
     const rect = canvas.getBoundingClientRect();
 
