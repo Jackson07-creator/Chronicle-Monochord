@@ -4,6 +4,8 @@ Notable project changes are recorded here.
 
 ## Unreleased
 
+- Made the sound toggle available on the pause screen and synchronized its state between screens.
+
 - Added clear HUD warnings when time or integrity becomes critically low.
 - Added current stage progress to the mission header.
 
