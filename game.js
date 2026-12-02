@@ -451,9 +451,10 @@ function setStage() {
     messageTime = 2;
 
     $("mission").textContent =
-        level === 1
+        (level === 1
             ? "MISSION 01 — FIRST FREQUENCY"
-            : "MISSION 02 — FINAL CHRONICLE";
+            : "MISSION 02 — FINAL CHRONICLE") +
+        " • STAGE " + stage + "/" + maxStages;
 
     updateHUD();
 }
