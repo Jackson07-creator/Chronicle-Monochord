@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chronicle Monochord</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="menu" class="screen active">
+        <div class="menu-bg"></div>
+        <div class="menu-content">
+            <p class="eyebrow">AN ANCIENT FREQUENCY • 0713</p>
+            <h1>CHRONICLE<br><span>MONOCHORD</span></h1>
+            <p class="subtitle">THE LOST FREQUENCY</p>
+            <button onclick="showLevels()">START EXPERIENCE</button>
+            <button class="secondary" onclick="showInstructions()">HOW TO PLAY</button>
+            <p class="footer">A WORLD WRITTEN IN SOUND</p>
+        </div>
+    </div>
+
+    <div id="levels" class="screen">
+        <h1>SELECT MISSION</h1>
+        <div class="level-buttons">
+            <button onclick="startGame(1)">01 — THE FIRST FREQUENCY</button>
+            <button onclick="startGame(2)">02 — THE FINAL CHRONICLE</button>
+        </div>
+        <button class="secondary" onclick="showMenu()">BACK</button>
+    </div>
+
+    <div id="instructions" class="screen">
+        <h1>HOW TO PLAY</h1>
+        <p>Move the golden bridge to align the vibrating string.</p>
+        <p>Match the target ratio shown on screen.</p>
+        <p>Gravity rotates after every five actions.</p>
+        <p>Avoid the fading ink hazards.</p>
+        <p>Drag the bridge with your mouse or use arrow keys.</p>
+        <button onclick="showMenu()">BACK</button>
+    </div>
+
+    <div id="game" class="screen">
+        <header>
+            <div>
+                <h2>CHRONICLE <span>MONOCHORD</span></h2>
+                <p id="mission">MISSION 01</p>
+            </div>
+            <div class="stats">
+                <span>ACTIONS: <b id="actions">0</b></span>
+                <span>GRAVITY: <b id="gravity">DOWN</b></span>
+                <span>TIME: <b id="timer">90</b></span>
+            </div>
+        </header>
+
+        <div class="game-info">
+            <div>TARGET RATIO <strong id="target">1 : 2</strong></div>
+            <div>CURRENT RATIO <strong id="current">1 : 1</strong></div>
+            <div>LEVEL <strong id="level">01</strong></div>
+        </div>
+
+        <canvas id="gameCanvas"></canvas>
+
+        <div class="game-controls">
+            <p>← → / ↑ ↓ MOVE BRIDGE • MOUSE DRAG TO POSITION</p>
+            <button onclick="pauseGame()">PAUSE</button>
+            <button onclick="restartLevel()">RESTART</button>
+            <button onclick="showMenu()">EXIT</button>
+        </div>
+    </div>
+
+    <div id="result" class="screen">
+        <h1 id="resultTitle">MISSION COMPLETE</h1>
+        <p id="resultText">The frequency has been restored.</p>
+        <button onclick="nextLevel()">CONTINUE</button>
+        <button class="secondary" onclick="showMenu()">MAIN MENU</button>
+    </div>
+
+    <div id="pause" class="screen">
+        <h1>GAME PAUSED</h1>
+        <button onclick="resumeGame()">RESUME</button>
+        <button class="secondary" onclick="showMenu()">EXIT</button>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>

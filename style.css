@@ -1,0 +1,361 @@
+
+/* =====================================================
+   CHRONICLE MONOCHORD - OPTIMIZED STYLES
+   ===================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #08090d;
+    color: #fff;
+    font-family: 'Trebuchet MS', Arial, sans-serif;
+    overflow: hidden;
+}
+
+/* =====================================================
+   SCREENS
+   ===================================================== */
+
+.screen {
+    display: none;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    position: relative;
+    text-align: center;
+    padding: 25px;
+}
+
+.screen.active {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+#menu,
+#levels,
+#instructions,
+#result,
+#pause {
+    background:
+        radial-gradient(ellipse at 75% 40%, #382027 0%, transparent 45%),
+        linear-gradient(135deg, #08090e, #17101a, #090b13);
+}
+
+/* =====================================================
+   MENU BACKGROUND
+   ===================================================== */
+
+.menu-bg {
+    position: absolute;
+    inset: 0;
+    background:
+        repeating-linear-gradient(
+            115deg,
+            transparent 0 80px,
+            rgba(255,255,255,0.018) 81px,
+            transparent 83px
+        );
+
+    /* Removed continuous animation for better performance. */
+    pointer-events: none;
+}
+
+.menu-content {
+    position: relative;
+    z-index: 2;
+}
+
+/* =====================================================
+   TYPOGRAPHY
+   ===================================================== */
+
+.eyebrow {
+    color: #e9aa70;
+    letter-spacing: 7px;
+    margin-bottom: 25px;
+}
+
+h1 {
+    font-family: 'Arial Black', Arial, sans-serif;
+    font-size: clamp(35px, 7vw, 85px);
+    letter-spacing: 5px;
+    line-height: 1.2;
+    text-shadow: 0 0 15px rgba(235,139,78,0.2);
+}
+
+h1 span,
+h2 span {
+    color: #e99a63;
+}
+
+.subtitle {
+    color: #bbb;
+    letter-spacing: 9px;
+    margin: 20px 0 40px;
+}
+
+.footer {
+    margin-top: 50px;
+    letter-spacing: 5px;
+    color: #777;
+    font-size: 12px;
+}
+
+/* =====================================================
+   BUTTONS
+   ===================================================== */
+
+button {
+    display: block;
+    min-width: 230px;
+    margin: 12px auto;
+    padding: 15px 25px;
+
+    background: linear-gradient(100deg, #e68b55, #b94858);
+    border: 1px solid rgba(255,220,170,0.3);
+
+    color: white;
+    font-family: 'Arial', sans-serif;
+    font-weight: bold;
+    font-size: 12px;
+    letter-spacing: 2px;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+button:hover {
+    background: linear-gradient(100deg, #f19b64, #ca5262);
+    border-color: #ffe0b0;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+button.secondary {
+    background: transparent;
+    border: 1px solid #bd795b;
+}
+
+/* =====================================================
+   INFORMATION SCREENS
+   ===================================================== */
+
+#levels h1,
+#instructions h1,
+#result h1,
+#pause h1 {
+    font-size: clamp(30px, 5vw, 55px);
+    margin-bottom: 30px;
+}
+
+#instructions p,
+#result p {
+    font-size: 19px;
+    color: #c8c3bd;
+    margin: 8px;
+}
+
+#result {
+    background: radial-gradient(circle, #34212b, #09090e 75%);
+}
+
+#resultTitle {
+    color: #eeb47c;
+}
+
+/* =====================================================
+   GAME SCREEN
+   ===================================================== */
+
+#game {
+    padding: 14px 25px;
+    background: #100e14;
+    justify-content: flex-start;
+    min-height: 0;
+}
+
+header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: left;
+
+    border-bottom: 1px solid #574237;
+    padding-bottom: 12px;
+    flex-shrink: 0;
+}
+
+header h2 {
+    font-family: 'Arial Black', Arial, sans-serif;
+    font-size: 19px;
+    letter-spacing: 3px;
+}
+
+header p {
+    color: #e6a16c;
+    letter-spacing: 3px;
+    margin-top: 5px;
+}
+
+.stats {
+    display: flex;
+    gap: 22px;
+    color: #aaa;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+}
+
+.stats b {
+    color: #f3ad74;
+}
+
+/* =====================================================
+   GAME INFORMATION
+   ===================================================== */
+
+.game-info {
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+
+    padding: 13px;
+    color: #aaa;
+    font-size: 12px;
+    letter-spacing: 2px;
+
+    flex-shrink: 0;
+}
+
+.game-info strong {
+    display: block;
+    color: #f3b779;
+    font-family: Arial, sans-serif;
+    font-size: 19px;
+    margin-top: 5px;
+}
+
+/* =====================================================
+   CANVAS
+   ===================================================== */
+
+canvas {
+    display: block;
+
+    width: min(100%, 1100px);
+    flex: 1;
+    min-height: 200px;
+    min-width: 0;
+
+    border: 1px solid #8a6045;
+    background: #17151b;
+
+    /* Removed large animated-looking canvas glow. */
+    box-shadow: 0 0 12px rgba(213,118,75,0.08);
+
+    cursor: crosshair;
+    touch-action: none;
+}
+
+/* =====================================================
+   GAME CONTROLS
+   ===================================================== */
+
+.game-controls {
+    width: 100%;
+    padding: 10px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+
+    flex-shrink: 0;
+}
+
+.game-controls p {
+    color: #aaa;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.game-controls button {
+    min-width: 85px;
+    padding: 10px;
+    font-size: 9px;
+    margin: 0;
+}
+
+/* =====================================================
+   HEALTH DISPLAY
+   ===================================================== */
+
+.status-extra {
+    color: #eeb47c;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    pointer-events: none;
+}
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+
+@media(max-width: 700px) {
+    .screen {
+        padding: 12px;
+    }
+
+    .stats {
+        gap: 8px;
+        font-size: 8px;
+    }
+
+    header h2 {
+        font-size: 13px;
+    }
+
+    .game-info {
+        font-size: 9px;
+        gap: 5px;
+    }
+
+    .game-info strong {
+        font-size: 14px;
+    }
+
+    .game-controls p {
+        width: 100%;
+    }
+
+    #game {
+        padding: 10px;
+    }
+}
+
+/* =====================================================
+   ACCESSIBILITY
+   ===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
