@@ -512,6 +512,7 @@ function updateHUD() {
     $("actions").textContent = actions;
     $("gravity").textContent = gravityNames[gravity];
     $("timer").textContent = time;
+    $("timer").classList.toggle("time-warning", time <= 15);
 
     $("target").textContent =
         ratioNames[level][stage - 1] || "--";
@@ -535,6 +536,7 @@ function updateHUD() {
     }
 
     healthDisplay.textContent = "INTEGRITY: " + health + "%";
+    healthDisplay.classList.toggle("integrity-warning", health <= 30);
 
     $("level").textContent = "0" + level;
 }
