@@ -1,4 +1,3 @@
-
 /* =====================================================
    CHRONICLE MONOCHORD - OPTIMIZED STYLES
    ===================================================== */
@@ -15,10 +14,6 @@ body {
     font-family: 'Trebuchet MS', Arial, sans-serif;
     overflow: hidden;
 }
-
-/* =====================================================
-   SCREENS
-   ===================================================== */
 
 .screen {
     display: none;
@@ -47,10 +42,6 @@ body {
         linear-gradient(135deg, #08090e, #17101a, #090b13);
 }
 
-/* =====================================================
-   MENU BACKGROUND
-   ===================================================== */
-
 .menu-bg {
     position: absolute;
     inset: 0;
@@ -61,8 +52,6 @@ body {
             rgba(255,255,255,0.018) 81px,
             transparent 83px
         );
-
-    /* Removed continuous animation for better performance. */
     pointer-events: none;
 }
 
@@ -70,10 +59,6 @@ body {
     position: relative;
     z-index: 2;
 }
-
-/* =====================================================
-   TYPOGRAPHY
-   ===================================================== */
 
 .eyebrow {
     color: #e9aa70;
@@ -107,27 +92,19 @@ h2 span {
     font-size: 12px;
 }
 
-/* =====================================================
-   BUTTONS
-   ===================================================== */
-
 button {
     display: block;
     min-width: 230px;
     margin: 12px auto;
     padding: 15px 25px;
-
     background: linear-gradient(100deg, #e68b55, #b94858);
     border: 1px solid rgba(255,220,170,0.3);
-
     color: white;
     font-family: 'Arial', sans-serif;
     font-weight: bold;
     font-size: 12px;
     letter-spacing: 2px;
-
     cursor: pointer;
-
     transition:
         background-color 0.15s ease,
         border-color 0.15s ease;
@@ -146,10 +123,6 @@ button.secondary {
     background: transparent;
     border: 1px solid #bd795b;
 }
-
-/* =====================================================
-   INFORMATION SCREENS
-   ===================================================== */
 
 #levels h1,
 #instructions h1,
@@ -174,10 +147,6 @@ button.secondary {
     color: #eeb47c;
 }
 
-/* =====================================================
-   GAME SCREEN
-   ===================================================== */
-
 #game {
     padding: 14px 25px;
     background: #100e14;
@@ -191,7 +160,6 @@ header {
     justify-content: space-between;
     align-items: center;
     text-align: left;
-
     border-bottom: 1px solid #574237;
     padding-bottom: 12px;
     flex-shrink: 0;
@@ -221,21 +189,15 @@ header p {
     color: #f3ad74;
 }
 
-/* =====================================================
-   GAME INFORMATION
-   ===================================================== */
-
 .game-info {
     width: 100%;
     display: flex;
     justify-content: space-around;
     align-items: center;
-
     padding: 13px;
     color: #aaa;
     font-size: 12px;
     letter-spacing: 2px;
-
     flex-shrink: 0;
 }
 
@@ -247,42 +209,27 @@ header p {
     margin-top: 5px;
 }
 
-/* =====================================================
-   CANVAS
-   ===================================================== */
-
 canvas {
     display: block;
-
     width: min(100%, 1100px);
     flex: 1;
     min-height: 200px;
     min-width: 0;
-
     border: 1px solid #8a6045;
     background: #17151b;
-
-    /* Removed large animated-looking canvas glow. */
     box-shadow: 0 0 12px rgba(213,118,75,0.08);
-
     cursor: crosshair;
     touch-action: none;
 }
 
-/* =====================================================
-   GAME CONTROLS
-   ===================================================== */
-
 .game-controls {
     width: 100%;
     padding: 10px;
-
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
-
     flex-shrink: 0;
 }
 
@@ -299,10 +246,6 @@ canvas {
     margin: 0;
 }
 
-/* =====================================================
-   HEALTH DISPLAY
-   ===================================================== */
-
 .status-extra {
     color: #eeb47c;
     font-family: Arial, sans-serif;
@@ -310,10 +253,6 @@ canvas {
     font-weight: bold;
     pointer-events: none;
 }
-
-/* =====================================================
-   RESPONSIVE
-   ===================================================== */
 
 @media(max-width: 700px) {
     .screen {
@@ -347,9 +286,54 @@ canvas {
     }
 }
 
-/* =====================================================
-   ACCESSIBILITY
-   ===================================================== */
+/* Clear keyboard focus for players navigating without a mouse. */
+button:focus-visible {
+    outline: 3px solid #ffe2a0;
+    outline-offset: 4px;
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Keep the play area usable on short laptop and mobile screens. */
+@media (max-height: 600px) {
+    #game {
+        padding-top: 7px;
+        padding-bottom: 7px;
+    }
+
+    header {
+        padding-bottom: 6px;
+    }
+
+    .game-info {
+        padding: 6px;
+    }
+
+    .game-info strong {
+        font-size: 15px;
+        margin-top: 2px;
+    }
+
+    .game-controls {
+        padding: 5px;
+    }
+
+    canvas {
+        min-height: 120px;
+    }
+
+    #instructions h1 {
+        margin-bottom: 12px;
+    }
+
+    #instructions p {
+        font-size: 15px;
+        margin: 4px;
+    }
+}
 
 @media (prefers-reduced-motion: reduce) {
     *,
