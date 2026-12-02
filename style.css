@@ -299,6 +299,18 @@ button:disabled {
 
 /* Keep the play area usable on short laptop and mobile screens. */
 @media (max-height: 600px) {
+    #instructions {
+        justify-content: flex-start;
+        overflow-y: auto;
+        padding-top: 16px;
+        padding-bottom: 16px;
+    }
+
+    #instructions p {
+        max-width: 760px;
+        line-height: 1.35;
+    }
+
     #game {
         padding-top: 7px;
         padding-bottom: 7px;
