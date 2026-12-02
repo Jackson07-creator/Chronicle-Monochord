@@ -1078,6 +1078,9 @@ function pauseGame() {
 function resumeGame() {
     if (!paused) return;
 
+    // Resume the Web Audio context after a browser-driven suspension.
+    initAudio();
+
     paused = false;
     running = true;
 
@@ -1093,6 +1096,11 @@ function resumeGame() {
 document.addEventListener("visibilitychange", () => {
     if (document.hidden && running && !transitioning) {
         pauseGame();
+    }
+
+    // Avoid continuing audio work while the game tab is in the background.
+    if (document.hidden && audioContext && audioContext.state === "running") {
+        audioContext.suspend().catch(() => {});
     }
 });
 
