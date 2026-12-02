@@ -8,9 +8,11 @@
 - A monochord instrument rendered with the HTML Canvas API.
 - A target marker and live ratio display to guide each puzzle.
 - A rotating gravity indicator that changes after every five bridge actions.
+- Live stage progress and visual warnings for low remaining time or integrity.
 - Moving ink hazards in the second mission.
 - Countdown timer, integrity meter, and stage rewards.
 - Synthesized sound effects and a quiet ambient audio layer using the Web Audio API.
+- An in-game sound toggle, also available from the pause screen.
 - Keyboard, mouse, and touch input.
 - Responsive layout and reduced-motion support.
 
