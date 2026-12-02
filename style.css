@@ -132,6 +132,14 @@ button.secondary {
     margin-bottom: 30px;
 }
 
+.mission-description {
+    max-width: 620px;
+    margin: -12px 0 18px;
+    color: #c8c3bd;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
 #instructions p,
 #result p {
     font-size: 19px;
