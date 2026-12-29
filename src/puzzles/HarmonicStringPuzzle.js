@@ -1,21 +1,13 @@
 import { BasePuzzle } from './BasePuzzle.js';
 import { CollisionSystem } from '../engine/CollisionSystem.js';
+import { RatioSystem, HARMONIC_INTERVALS } from '../engine/RatioSystem.js';
 
 /**
  * Puzzle I: The Central Monochord Instrument
- * Interactive components:
- *  - Three vibrating tensioned strings (click, sweep, or press 1/2/3 or Space to pluck)
- *  - Movable brass bridges (drag along each string to adjust vibrating length & live pitch)
- *  - Interactive anchor points / tuning pegs (click to adjust tension & rotate peg)
- *  - Interactive measurement ruler & ratio markers (click any marker to snap active bridge & pluck)
+ * Uses RatioSystem for exact left/right string division math, interval detection,
+ * live frequency calculation, and accuracy-driven visual feedback.
  */
-const RATIO_MARKERS = [
-  { ratio: 0.25, label: '1/4', name: '4:3 Fourth' },
-  { ratio: 0.333, label: '1/3', name: '3:2 Fifth' },
-  { ratio: 0.5, label: '1/2', name: '2:1 Octave' },
-  { ratio: 0.667, label: '2/3', name: '3:2 Fifth' },
-  { ratio: 0.75, label: '3/4', name: '4:3 Fourth' },
-];
+const RATIO_MARKERS = HARMONIC_INTERVALS;
 
 export class HarmonicStringPuzzle extends BasePuzzle {
   constructor() {
@@ -106,15 +98,15 @@ export class HarmonicStringPuzzle extends BasePuzzle {
   }
 
   _getFrequency(s) {
-    // True monochord pitch relationship: higher tension raises pitch, shorter length raises pitch
-    const effectiveLen = Math.max(0.18, s.bridgeRatio);
-    return s.baseFreq * s.tension * (0.5 / effectiveLen);
+    return RatioSystem.calculateFrequency(s.baseFreq, s.tension, s.bridgeRatio);
   }
 
   _checkAlignment() {
-    const tol = 0.028;
     for (const s of this.strings) {
-      s.aligned = Math.abs(s.bridgeRatio - s.targetRatio) <= tol;
+      const check = RatioSystem.matchesTarget(s.bridgeRatio, s.targetRatio, 0.022);
+      s.aligned = check.matched;
+      s.accuracy = check.accuracy;
+      s.division = RatioSystem.analyzeDivision(s.bridgeRatio, 0.022);
     }
     return this.strings.every((s) => s.aligned);
   }
@@ -346,20 +338,33 @@ export class HarmonicStringPuzzle extends BasePuzzle {
       this._drawPeg(ctx, this.startX, s.y, s.pegAngleL, this.hoveredPeg?.index === i && this.hoveredPeg?.side === 'L');
       this._drawPeg(ctx, this.endX, s.y, s.pegAngleR, this.hoveredPeg?.index === i && this.hoveredPeg?.side === 'R');
 
-      // Movable brass bridge
+      // Movable brass bridge with accuracy-based visual feedback
       const isDragging = this.dragging?.stringIndex === i;
+      const accColor = RatioSystem.getAccuracyColor(s.accuracy ?? 0, s.aligned);
       ctx.beginPath();
       ctx.arc(bridgeX, s.y, 16, 0, Math.PI * 2);
       ctx.fillStyle = isDragging ? '#f7dfa6' : s.aligned ? '#0f2b30' : '#241a10';
       ctx.fill();
-      ctx.strokeStyle = isDragging ? '#ffffff' : s.aligned ? '#67d5d8' : '#e2be78';
+      ctx.strokeStyle = isDragging ? '#ffffff' : accColor;
       ctx.lineWidth = isSelected ? 3 : 2.2;
       ctx.stroke();
 
       ctx.beginPath();
       ctx.arc(bridgeX, s.y, 4, 0, Math.PI * 2);
-      ctx.fillStyle = s.aligned ? '#67d5d8' : '#e2be78';
+      ctx.fillStyle = accColor;
       ctx.fill();
+
+      // String division readout (L : R percentages & matched ratio) below active or aligned strings
+      if (s.division && (isSelected || s.aligned)) {
+        const divText = s.aligned
+          ? `${s.division.nearest.label} (${s.division.nearest.partRatio})`
+          : `${s.division.leftPct}% | ${s.division.rightPct}%`;
+        ctx.fillStyle = s.aligned ? '#67d5d8' : 'rgba(226, 190, 120, 0.78)';
+        ctx.font = '600 10px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(divText, bridgeX, s.y + 20);
+      }
     });
 
     // 3. Interactive Measurement Ruler
@@ -401,23 +406,24 @@ export class HarmonicStringPuzzle extends BasePuzzle {
       ctx.fillText(m.label, mx, this.rulerY + 14);
     });
 
-    // 4. Live measurement readout badge
+    // 4. Live mathematical ratio & measurement readout badge
     const freq = this._getFrequency(active).toFixed(1);
-    const pct = Math.round(active.bridgeRatio * 100);
-    ctx.fillStyle = 'rgba(20, 15, 10, 0.85)';
-    ctx.strokeStyle = 'rgba(218, 178, 92, 0.45)';
-    ctx.lineWidth = 1.2;
+    const div = active.division ?? RatioSystem.analyzeDivision(active.bridgeRatio);
+    const intervalText = div.isExact ? div.nearest.name : `Nearest: ${div.nearest.label}`;
+    ctx.fillStyle = 'rgba(20, 15, 10, 0.88)';
+    ctx.strokeStyle = active.aligned ? '#67d5d8' : 'rgba(218, 178, 92, 0.5)';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.roundRect(w / 2 - 210, this.boardTop - 42, 420, 28, 6);
+    ctx.roundRect(w / 2 - 270, this.boardTop - 42, 540, 28, 6);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = allAligned ? '#67d5d8' : '#f7dfa6';
+    ctx.fillStyle = allAligned ? '#67d5d8' : active.aligned ? '#67d5d8' : '#f7dfa6';
     ctx.font = '600 12px ui-monospace, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(
-      `String ${this.selectedString + 1} (${active.name}) · Length ${pct}% · ${freq} Hz · Tension ${Math.round(active.tension * 100)}%`,
+      `String ${this.selectedString + 1} · ${div.leftPct}% : ${div.rightPct}% · ${intervalText} · ${freq} Hz`,
       w / 2,
       this.boardTop - 28
     );
