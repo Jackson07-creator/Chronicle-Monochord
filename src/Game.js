@@ -131,6 +131,8 @@ export class Game {
     this.dom = {
       puzzleName: document.getElementById('hud-puzzle-name'),
       hint: document.getElementById('hud-hint'),
+      score: document.getElementById('hud-score'),
+      time: document.getElementById('hud-time'),
       state: document.getElementById('hud-state'),
       fps: document.getElementById('hud-fps'),
       menu: document.getElementById('overlay-menu'),
@@ -505,6 +507,17 @@ export class Game {
   render(alpha, fps) {
     this.states.render(this.ctx, alpha);
     if (this.dom.fps) this.dom.fps.textContent = `${fps} FPS`;
+    if (this.dom.score) {
+      this.dom.score.textContent = `SCORE ${this.runStats.totalScore}`;
+    }
+    if (this.dom.time) {
+      const puzzle = this.puzzles.current;
+      if (puzzle && typeof puzzle.timeRemaining === 'number') {
+        this.dom.time.textContent = `TIME ${Math.ceil(puzzle.timeRemaining)}s`;
+      } else {
+        this.dom.time.textContent = 'TIME --';
+      }
+    }
   }
 
   start() {
