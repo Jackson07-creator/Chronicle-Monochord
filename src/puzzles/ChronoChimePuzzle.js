@@ -34,12 +34,21 @@ export class ChronoChimePuzzle extends BasePuzzle {
 
     this.time = 0;
     this.nextChime = 1;
+    this.timeRemaining = 60;
+    this.hitCooldown = 0;
     this.context?.gravity?.reset();
 
     // Dynamic weighted obstacle orbs that fall & slide with the current gravity direction
     this.weights = [
       { x: w * 0.41, y: h * 0.3, vx: 0, vy: 0, r: 18 },
       { x: w * 0.72, y: h * 0.35, vx: 0, vy: 0, r: 18 },
+    ];
+
+    // Fading marginal ink hazards that drift & cycle between dormant and active states
+    this.inkHazards = [
+      { baseX: w * 0.24, baseY: h * 0.58, ampX: 46, ampY: 110, speed: 0.9, cycleSpeed: 1.15, phase: 0, r: 28, x: 0, y: 0, alpha: 0, active: false },
+      { baseX: w * 0.55, baseY: h * 0.34, ampX: 70, ampY: 65, speed: 0.75, cycleSpeed: 0.95, phase: 2.1, r: 30, x: 0, y: 0, alpha: 0, active: false },
+      { baseX: w * 0.78, baseY: h * 0.72, ampX: 60, ampY: 95, speed: 1.05, cycleSpeed: 1.3, phase: 4.0, r: 26, x: 0, y: 0, alpha: 0, active: false },
     ];
 
     // Static AABB harmonic pillars
@@ -147,6 +156,38 @@ export class ChronoChimePuzzle extends BasePuzzle {
     }
     CollisionSystem.resolveCircleAabb(this.orb, this.gate, 0.45);
 
+    // Countdown timer & invulnerability cooldown
+    if (!this.solved) {
+      this.timeRemaining = Math.max(0, this.timeRemaining - dt);
+      if (this.timeRemaining <= 0) {
+        this.reset();
+        return;
+      }
+    }
+    if (this.hitCooldown > 0) this.hitCooldown = Math.max(0, this.hitCooldown - dt);
+
+    // Update fading marginal ink hazards
+    for (const hzd of this.inkHazards) {
+      hzd.x = hzd.baseX + Math.sin(this.time * hzd.speed + hzd.phase) * hzd.ampX;
+      hzd.y = hzd.baseY + Math.cos(this.time * hzd.speed * 0.8 + hzd.phase) * hzd.ampY;
+      // Smoothly cycle opacity 0..1; hazardous when alpha > 0.55
+      const wave = (Math.sin(this.time * hzd.cycleSpeed + hzd.phase) + 1) / 2;
+      hzd.alpha = wave;
+      hzd.active = wave > 0.55;
+
+      if (hzd.active && this.hitCooldown <= 0 && CollisionSystem.circleVsCircle(this.orb, hzd)) {
+        this.timeRemaining = Math.max(0, this.timeRemaining - 5);
+        this.hitCooldown = 1.0;
+        const dx = this.orb.x - hzd.x;
+        const dy = this.orb.y - hzd.y;
+        const d = Math.hypot(dx, dy) || 1;
+        this.orb.vx += (dx / d) * 280;
+        this.orb.vy += (dy / d) * 280;
+        this.context.audio.playPluck(115, 0.55, 0.16);
+        this.context.emitPulse?.(this.orb.x, this.orb.y, '#e06c75');
+      }
+    }
+
     // Check circle-vs-circle collisions with chimes
     for (const chime of this.chimes) {
       if (!chime.hit && CollisionSystem.circleVsCircle(this.orb, chime)) {
@@ -215,6 +256,44 @@ export class ChronoChimePuzzle extends BasePuzzle {
       ctx.textBaseline = 'middle';
       ctx.fillText(String(c.order), c.x, c.y);
     }
+
+    // Fading marginal ink hazards
+    for (const hzd of this.inkHazards) {
+      ctx.save();
+      ctx.globalAlpha = 0.18 + hzd.alpha * 0.82;
+      ctx.beginPath();
+      ctx.arc(hzd.x, hzd.y, hzd.r, 0, Math.PI * 2);
+      ctx.fillStyle = hzd.active ? 'rgba(28, 12, 16, 0.92)' : 'rgba(28, 22, 18, 0.45)';
+      ctx.fill();
+      ctx.strokeStyle = hzd.active ? '#e06c75' : 'rgba(155, 130, 110, 0.5)';
+      ctx.lineWidth = hzd.active ? 2.5 : 1.5;
+      if (!hzd.active) ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (hzd.active) {
+        ctx.fillStyle = '#e06c75';
+        ctx.font = '700 14px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('✦', hzd.x, hzd.y);
+      }
+      ctx.restore();
+    }
+
+    // Available time countdown badge in top-left corner of the arena
+    ctx.fillStyle = 'rgba(20, 15, 10, 0.85)';
+    ctx.strokeStyle = this.timeRemaining <= 15 || this.hitCooldown > 0.5 ? '#e06c75' : 'rgba(218, 178, 92, 0.5)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(50, 50, 132, 34, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = this.timeRemaining <= 15 || this.hitCooldown > 0.5 ? '#e06c75' : '#f7dfa6';
+    ctx.font = '600 12px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`TIME ${Math.ceil(this.timeRemaining)}s`, 116, 67);
 
     // Dynamic gravity-affected brass weights
     for (const weight of this.weights) {
