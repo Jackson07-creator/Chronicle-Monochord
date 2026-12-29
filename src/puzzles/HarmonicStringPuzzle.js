@@ -542,8 +542,8 @@ export class HarmonicStringPuzzle extends BasePuzzle {
       this.tutorial
         ? tutorialMsg
         : allAligned
-        ? 'All three strings resonate! Press Space or sweep across to complete.'
-        : 'Drag each bridge to its cyan node, click pegs to tune tension, or click ruler ratios.',
+          ? 'All three strings resonate! Press Space or sweep across to complete.'
+          : 'Drag each bridge to its cyan node, click pegs to tune tension, or click ruler ratios.',
       w / 2,
       h - 56
     );

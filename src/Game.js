@@ -136,6 +136,7 @@ export class Game {
       completeStats: document.getElementById('complete-stats'),
       btnMute: document.getElementById('btn-mute'),
       settingAudio: document.getElementById('setting-audio'),
+      settingVolume: document.getElementById('setting-volume'),
       settingGlow: document.getElementById('setting-glow'),
       settingReducedMotion: document.getElementById('setting-reduced-motion'),
     };
@@ -218,7 +219,10 @@ export class Game {
     });
 
     this.states.register(GameStates.GAME_OVER, {
-      enter: () => updateOverlay(this.dom.gameover),
+      enter: () => {
+        this.audio.playFailure?.();
+        updateOverlay(this.dom.gameover);
+      },
       update: (dt) => {
         this.ambientTime += dt;
         this._updatePulses(dt);
@@ -231,7 +235,10 @@ export class Game {
     });
 
     this.states.register(GameStates.VICTORY, {
-      enter: () => updateOverlay(this.dom.victory),
+      enter: () => {
+        this.audio.playVictory?.();
+        updateOverlay(this.dom.victory);
+      },
       update: (dt) => {
         this.ambientTime += dt;
         this._updatePulses(dt);
@@ -382,6 +389,10 @@ export class Game {
       const enabled = e.target.checked;
       this.audio.muted = !enabled;
       if (this.dom.btnMute) this.dom.btnMute.textContent = enabled ? '♪' : '✕';
+    });
+
+    this.dom.settingVolume?.addEventListener('input', (e) => {
+      this.audio.setVolume(Number(e.target.value) / 100);
     });
 
     this.dom.settingGlow?.addEventListener('change', (e) => {
