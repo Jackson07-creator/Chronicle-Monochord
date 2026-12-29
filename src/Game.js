@@ -57,6 +57,7 @@ export class Game {
           hint: 'Tutorial: Drag the bridge to the glowing 1:2 node, then press Space to pluck',
           completionText: 'The First Manuscript resonates! You have mastered the Octave (1:2).',
           tolerance: 0.04,
+          timeLimit: 90,
           tutorial: true,
           stringDefs: [
             { name: 'Tenor', baseFreq: 220.0, bridgeRatio: 0.3, targetRatio: 0.5, targetLabel: '1:2' },
@@ -70,6 +71,7 @@ export class Game {
           hint: 'Align both bridges to 1:2 and 2:3 (W/S to switch strings), then pluck with Space',
           completionText: 'The octave and fifth sing in unison.',
           tolerance: 0.025,
+          timeLimit: 75,
           stringDefs: [
             { name: 'Bass', baseFreq: 164.81, bridgeRatio: 0.28, targetRatio: 0.5, targetLabel: '1:2' },
             { name: 'Tenor', baseFreq: 220.0, bridgeRatio: 0.82, targetRatio: 2 / 3, targetLabel: '2:3' },
@@ -83,6 +85,7 @@ export class Game {
           hint: 'Align all three bridges to 1:4, 1:3, and 3:4, then pluck to seal the chord',
           completionText: 'All three mathematical ratios ring in pure harmony.',
           tolerance: 0.02,
+          timeLimit: 60,
           stringDefs: [
             { name: 'Bass', baseFreq: 164.81, bridgeRatio: 0.42, targetRatio: 0.25, targetLabel: '1:4' },
             { name: 'Tenor', baseFreq: 220.0, bridgeRatio: 0.62, targetRatio: 1 / 3, targetLabel: '1:3' },

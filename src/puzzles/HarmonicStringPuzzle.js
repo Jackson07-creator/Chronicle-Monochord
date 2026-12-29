@@ -28,6 +28,7 @@ export class HarmonicStringPuzzle extends BasePuzzle {
     });
     this.tolerance = config.tolerance ?? 0.024;
     this.tutorial = config.tutorial ?? false;
+    this.timeLimit = config.timeLimit ?? 75;
     this.stringDefs = config.stringDefs ?? [
       { name: 'Bass', baseFreq: 164.81, bridgeRatio: 0.2, targetRatio: 0.25, targetLabel: '1:4' },
       { name: 'Tenor', baseFreq: 220.0, bridgeRatio: 0.39, targetRatio: 0.5, targetLabel: '1:2' },
@@ -55,6 +56,10 @@ export class HarmonicStringPuzzle extends BasePuzzle {
     this.dragging = null;
     this.hoveredMarker = -1;
     this.hoveredPeg = null;
+
+    // Progress & performance tracking
+    this.timeRemaining = this.timeLimit;
+    this.mistakes = 0;
 
     // Space strings evenly based on puzzle complexity (1, 2, or 3 strings)
     const count = this.stringDefs.length;
@@ -113,6 +118,9 @@ export class HarmonicStringPuzzle extends BasePuzzle {
 
     if (this._checkAlignment() && !this.solved) {
       this.markSolved();
+    } else if (!s.aligned && !this.solved) {
+      // Plucking a misaligned string counts as a mistake
+      this.mistakes++;
     }
   }
 
@@ -245,6 +253,15 @@ export class HarmonicStringPuzzle extends BasePuzzle {
   }
 
   update(dt) {
+    // Countdown timer while puzzle is active
+    if (!this.solved) {
+      this.timeRemaining = Math.max(0, this.timeRemaining - dt);
+      if (this.timeRemaining <= 0) {
+        this.reset();
+        return;
+      }
+    }
+
     // Keyboard sliding for the selected bridge (A/D or Left/Right; Shift for fine tuning)
     const input = this.context?.input;
     const active = this.strings[this.selectedString];
@@ -493,6 +510,24 @@ export class HarmonicStringPuzzle extends BasePuzzle {
       `String ${this.selectedString + 1} · ${div.leftPct}% : ${div.rightPct}% · ${intervalText} · ${freq} Hz`,
       w / 2,
       this.boardTop - 28
+    );
+
+    // Compact tracking strip: Successful alignments, Remaining time, and Mistakes
+    const alignedCount = this.strings.filter((s) => s.aligned).length;
+    ctx.fillStyle = 'rgba(20, 15, 10, 0.82)';
+    ctx.strokeStyle = 'rgba(218, 178, 92, 0.38)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(w / 2 - 220, this.rulerY + 34, 440, 26, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = '600 11px ui-monospace, monospace';
+    ctx.fillStyle = this.timeRemaining <= 15 ? '#e06c75' : '#f7dfa6';
+    ctx.fillText(
+      `ALIGNED ${alignedCount}/${this.strings.length}   ·   TIME ${Math.ceil(this.timeRemaining)}s   ·   MISTAKES ${this.mistakes}`,
+      w / 2,
+      this.rulerY + 47
     );
 
     // Status caption / Guided Tutorial Banner
