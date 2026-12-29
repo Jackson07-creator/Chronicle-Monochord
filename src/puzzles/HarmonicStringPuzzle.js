@@ -2,16 +2,27 @@ import { BasePuzzle } from './BasePuzzle.js';
 import { CollisionSystem } from '../engine/CollisionSystem.js';
 
 /**
- * Puzzle I: The First String
- * Drag movable resonance bridges along the monochord string to match the glowing
- * harmonic ratio nodes, then pluck the string (mouse sweep across it or press Space).
+ * Puzzle I: The Central Monochord Instrument
+ * Interactive components:
+ *  - Three vibrating tensioned strings (click, sweep, or press 1/2/3 or Space to pluck)
+ *  - Movable brass bridges (drag along each string to adjust vibrating length & live pitch)
+ *  - Interactive anchor points / tuning pegs (click to adjust tension & rotate peg)
+ *  - Interactive measurement ruler & ratio markers (click any marker to snap active bridge & pluck)
  */
+const RATIO_MARKERS = [
+  { ratio: 0.25, label: '1/4', name: '4:3 Fourth' },
+  { ratio: 0.333, label: '1/3', name: '3:2 Fifth' },
+  { ratio: 0.5, label: '1/2', name: '2:1 Octave' },
+  { ratio: 0.667, label: '2/3', name: '3:2 Fifth' },
+  { ratio: 0.75, label: '3/4', name: '4:3 Fourth' },
+];
+
 export class HarmonicStringPuzzle extends BasePuzzle {
   constructor() {
     super({
       id: 'first-string',
       title: 'I. The First String',
-      hint: 'Drag the brass bridges to the cyan nodes, then sweep across the string or press Space to pluck',
+      hint: 'Drag brass bridges to the cyan nodes, click tuning pegs or ruler ratios, then pluck to resonate',
       completionText: 'The monochord rings in pure harmonic proportion.',
     });
   }
@@ -21,29 +32,66 @@ export class HarmonicStringPuzzle extends BasePuzzle {
     const w = this.context?.width ?? 1280;
     const h = this.context?.height ?? 720;
 
-    this.stringY = h * 0.52;
-    this.startX = w * 0.14;
-    this.endX = w * 0.86;
+    this.boardX = w * 0.12;
+    this.boardW = w * 0.76;
+    this.startX = w * 0.16;
+    this.endX = w * 0.84;
     this.length = this.endX - this.startX;
+    this.centerY = h * 0.49;
 
-    // Harmonic vibration state
-    this.amplitude = 0;
-    this.phase = 0;
-    this.draggingIndex = -1;
-    this.resonated = false;
+    this.rulerY = this.centerY + 132;
+    this.boardTop = this.centerY - 122;
+    this.boardH = 278;
 
-    // Target ratio positions along the string (1/3, 1/2, 2/3)
-    this.targets = [
-      { ratio: 0.25, label: '4:3', aligned: false },
-      { ratio: 0.5, label: '2:1', aligned: false },
-      { ratio: 0.75, label: '3:2', aligned: false },
-    ];
+    this.selectedString = 1; // Central string selected by default
+    this.dragging = null; // { stringIndex, type: 'bridge' }
+    this.hoveredMarker = -1;
+    this.hoveredPeg = null;
 
-    // Movable bridges
-    this.bridges = [
-      { ratio: 0.15, r: 22 },
-      { ratio: 0.41, r: 22 },
-      { ratio: 0.84, r: 22 },
+    // Three tensioned monochord strings
+    this.strings = [
+      {
+        name: 'Bass',
+        y: this.centerY - 58,
+        baseFreq: 164.81, // E3
+        tension: 1.0,
+        bridgeRatio: 0.2,
+        targetRatio: 0.25,
+        targetLabel: '1/4',
+        amplitude: 0,
+        phase: 0,
+        pegAngleL: 0,
+        pegAngleR: 0,
+        aligned: false,
+      },
+      {
+        name: 'Tenor',
+        y: this.centerY,
+        baseFreq: 220.0, // A3
+        tension: 1.0,
+        bridgeRatio: 0.39,
+        targetRatio: 0.5,
+        targetLabel: '1/2',
+        amplitude: 0,
+        phase: 0,
+        pegAngleL: 0,
+        pegAngleR: 0,
+        aligned: false,
+      },
+      {
+        name: 'Treble',
+        y: this.centerY + 58,
+        baseFreq: 329.63, // E4
+        tension: 1.0,
+        bridgeRatio: 0.84,
+        targetRatio: 0.75,
+        targetLabel: '3/4',
+        amplitude: 0,
+        phase: 0,
+        pegAngleL: 0,
+        pegAngleR: 0,
+        aligned: false,
+      },
     ];
 
     this._checkAlignment();
@@ -54,215 +102,359 @@ export class HarmonicStringPuzzle extends BasePuzzle {
   }
 
   _xToRatio(x) {
-    return Math.max(0.05, Math.min(0.95, (x - this.startX) / this.length));
+    return Math.max(0.08, Math.min(0.92, (x - this.startX) / this.length));
+  }
+
+  _getFrequency(s) {
+    // True monochord pitch relationship: higher tension raises pitch, shorter length raises pitch
+    const effectiveLen = Math.max(0.18, s.bridgeRatio);
+    return s.baseFreq * s.tension * (0.5 / effectiveLen);
   }
 
   _checkAlignment() {
-    const tol = 0.025;
-    for (const target of this.targets) {
-      target.aligned = this.bridges.some((b) => Math.abs(b.ratio - target.ratio) <= tol);
+    const tol = 0.028;
+    for (const s of this.strings) {
+      s.aligned = Math.abs(s.bridgeRatio - s.targetRatio) <= tol;
     }
-    return this.targets.every((t) => t.aligned);
+    return this.strings.every((s) => s.aligned);
   }
 
-  pluck(strength = 36) {
-    this.amplitude = Math.max(this.amplitude, strength);
-    const allAligned = this._checkAlignment();
-    const freq = allAligned ? 330 : 196 + Math.random() * 40;
-    this.context?.audio?.playPluck(freq, allAligned ? 1.8 : 0.9);
-    this.context?.emitPulse?.(this.startX + this.length / 2, this.stringY, allAligned ? '#67d5d8' : '#e2be78');
+  pluckString(index, strength = 28) {
+    const s = this.strings[index];
+    if (!s) return;
+    this.selectedString = index;
+    s.amplitude = Math.max(s.amplitude, strength);
+    const freq = Math.min(880, Math.max(110, this._getFrequency(s)));
+    this.context?.audio?.playPluck(freq, s.aligned ? 1.7 : 1.0, 0.14);
+    this.context?.emitPulse?.(this._ratioToX(s.bridgeRatio), s.y, s.aligned ? '#67d5d8' : '#e2be78');
 
-    if (allAligned && !this.solved) {
-      this.resonated = true;
+    if (this._checkAlignment() && !this.solved) {
       this.markSolved();
     }
   }
 
+  pluckAll() {
+    this.strings.forEach((_, i) => this.pluckString(i, 32));
+  }
+
   onPointerDown(x, y) {
-    for (let i = 0; i < this.bridges.length; i++) {
-      const bx = this._ratioToX(this.bridges[i].ratio);
-      if (CollisionSystem.pointInCircle(x, y, bx, this.stringY, this.bridges[i].r + 8)) {
-        this.draggingIndex = i;
+    // 1. Check measurement ruler markers (snap active string's bridge & pluck)
+    for (let i = 0; i < RATIO_MARKERS.length; i++) {
+      const m = RATIO_MARKERS[i];
+      const mx = this._ratioToX(m.ratio);
+      if (CollisionSystem.pointInCircle(x, y, mx, this.rulerY, 20)) {
+        const s = this.strings[this.selectedString];
+        s.bridgeRatio = m.ratio;
+        this._checkAlignment();
+        this.pluckString(this.selectedString, 30);
         return;
       }
     }
-    // Clicking near the string plucks it
-    const dist = CollisionSystem.pointToSegmentDistance(
-      x,
-      y,
-      this.startX,
-      this.stringY,
-      this.endX,
-      this.stringY
-    );
-    if (dist < 28) {
-      this.pluck(38);
+
+    // 2. Check movable brass bridges
+    for (let i = 0; i < this.strings.length; i++) {
+      const s = this.strings[i];
+      const bx = this._ratioToX(s.bridgeRatio);
+      if (CollisionSystem.pointInCircle(x, y, bx, s.y, 24)) {
+        this.selectedString = i;
+        this.dragging = { stringIndex: i, type: 'bridge' };
+        return;
+      }
+    }
+
+    // 3. Check interactive anchor points (left & right tuning pegs)
+    for (let i = 0; i < this.strings.length; i++) {
+      const s = this.strings[i];
+      if (CollisionSystem.pointInCircle(x, y, this.startX, s.y, 18)) {
+        s.tension = Math.max(0.85, Number((s.tension - 0.05).toFixed(2)));
+        s.pegAngleL -= Math.PI / 4;
+        this.pluckString(i, 22);
+        return;
+      }
+      if (CollisionSystem.pointInCircle(x, y, this.endX, s.y, 18)) {
+        s.tension = Math.min(1.25, Number((s.tension + 0.05).toFixed(2)));
+        s.pegAngleR += Math.PI / 4;
+        this.pluckString(i, 22);
+        return;
+      }
+    }
+
+    // 4. Clicking directly on a string plucks it
+    for (let i = 0; i < this.strings.length; i++) {
+      const s = this.strings[i];
+      const dist = CollisionSystem.pointToSegmentDistance(x, y, this.startX, s.y, this.endX, s.y);
+      if (dist < 18) {
+        this.pluckString(i, 32);
+        return;
+      }
     }
   }
 
-  onPointerMove(x, y, _dx, _dy) {
-    if (this.draggingIndex >= 0) {
-      const b = this.bridges[this.draggingIndex];
-      b.ratio = this._xToRatio(x);
-      // Soft snap when very close to a target
-      for (const t of this.targets) {
-        if (Math.abs(b.ratio - t.ratio) < 0.015) {
-          b.ratio = t.ratio;
-        }
+  onPointerMove(x, y) {
+    // Update hover state for ruler markers
+    this.hoveredMarker = RATIO_MARKERS.findIndex((m) =>
+      CollisionSystem.pointInCircle(x, y, this._ratioToX(m.ratio), this.rulerY, 20)
+    );
+
+    // Update hover state for pegs
+    this.hoveredPeg = null;
+    for (let i = 0; i < this.strings.length; i++) {
+      const s = this.strings[i];
+      if (CollisionSystem.pointInCircle(x, y, this.startX, s.y, 18)) {
+        this.hoveredPeg = { index: i, side: 'L' };
+      } else if (CollisionSystem.pointInCircle(x, y, this.endX, s.y, 18)) {
+        this.hoveredPeg = { index: i, side: 'R' };
+      }
+    }
+
+    // Dragging a bridge
+    if (this.dragging?.type === 'bridge') {
+      const s = this.strings[this.dragging.stringIndex];
+      s.bridgeRatio = this._xToRatio(x);
+      // Soft magnetic snap to target node
+      if (Math.abs(s.bridgeRatio - s.targetRatio) < 0.018) {
+        s.bridgeRatio = s.targetRatio;
       }
       this._checkAlignment();
       return;
     }
 
-    // Check if mouse sweep crossed the string to pluck it
+    // Sweeping the mouse across any string plucks it
     const ptr = this.context?.input?.pointer;
-    if (
-      ptr &&
-      CollisionSystem.segmentsIntersect(
-        ptr.prevX,
-        ptr.prevY,
-        x,
-        y,
-        this.startX,
-        this.stringY,
-        this.endX,
-        this.stringY
-      )
-    ) {
-      this.pluck(34);
+    if (ptr) {
+      for (let i = 0; i < this.strings.length; i++) {
+        const s = this.strings[i];
+        if (
+          CollisionSystem.segmentsIntersect(ptr.prevX, ptr.prevY, x, y, this.startX, s.y, this.endX, s.y)
+        ) {
+          this.pluckString(i, 28);
+        }
+      }
     }
   }
 
   onPointerUp() {
-    this.draggingIndex = -1;
+    this.dragging = null;
   }
 
   onKeyDown(code) {
-    if (code === 'Space') {
-      this.pluck(40);
-    }
+    if (code === 'Digit1') this.pluckString(0, 32);
+    if (code === 'Digit2') this.pluckString(1, 32);
+    if (code === 'Digit3') this.pluckString(2, 32);
+    if (code === 'Space') this.pluckAll();
   }
 
   update(dt) {
-    if (this.amplitude > 0.1) {
-      this.phase += dt * 36;
-      this.amplitude *= Math.pow(0.18, dt);
-    } else {
-      this.amplitude = 0;
+    for (const s of this.strings) {
+      if (s.amplitude > 0.1) {
+        s.phase += dt * 38;
+        s.amplitude *= Math.pow(0.16, dt);
+      } else {
+        s.amplitude = 0;
+      }
     }
   }
 
   render(ctx) {
     const w = this.context.width;
     const h = this.context.height;
-    const allAligned = this.targets.every((t) => t.aligned);
+    const allAligned = this.strings.every((s) => s.aligned);
+    const active = this.strings[this.selectedString];
 
-    // Subtle acoustic soundboard behind the string
     ctx.save();
-    ctx.fillStyle = 'rgba(20, 26, 38, 0.85)';
-    ctx.strokeStyle = 'rgba(212, 175, 106, 0.32)';
-    ctx.lineWidth = 2;
+
+    // 1. Soundboard body
+    const boardGrad = ctx.createLinearGradient(0, this.boardTop, 0, this.boardTop + this.boardH);
+    boardGrad.addColorStop(0, '#2c2014');
+    boardGrad.addColorStop(0.5, '#1e160d');
+    boardGrad.addColorStop(1, '#161009');
+    ctx.fillStyle = boardGrad;
+    ctx.strokeStyle = allAligned ? '#67d5d8' : 'rgba(218, 178, 92, 0.55)';
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.roundRect(this.startX - 44, this.stringY - 120, this.length + 88, 240, 18);
+    ctx.roundRect(this.boardX, this.boardTop, this.boardW, this.boardH, 16);
     ctx.fill();
     ctx.stroke();
 
-    // Resonator soundhole
-    ctx.beginPath();
-    ctx.arc(w / 2, this.stringY, 72, 0, Math.PI * 2);
-    ctx.fillStyle = allAligned ? 'rgba(103, 213, 216, 0.08)' : 'rgba(8, 10, 15, 0.65)';
-    ctx.fill();
-    ctx.strokeStyle = allAligned ? 'rgba(103, 213, 216, 0.6)' : 'rgba(212, 175, 106, 0.25)';
-    ctx.stroke();
-
-    // Measurement ticks along bottom edge
-    ctx.strokeStyle = 'rgba(212, 175, 106, 0.22)';
+    // Inner brass trim
+    ctx.strokeStyle = 'rgba(218, 178, 92, 0.22)';
     ctx.lineWidth = 1;
-    for (let i = 0; i <= 16; i++) {
-      const tx = this.startX + (i / 16) * this.length;
-      const tickH = i % 4 === 0 ? 16 : 8;
-      ctx.beginPath();
-      ctx.moveTo(tx, this.stringY + 120);
-      ctx.lineTo(tx, this.stringY + 120 - tickH);
-      ctx.stroke();
-    }
+    ctx.beginPath();
+    ctx.roundRect(this.boardX + 10, this.boardTop + 10, this.boardW - 20, this.boardH - 20, 10);
+    ctx.stroke();
 
-    // Target harmonic nodes
-    for (const t of this.targets) {
-      const tx = this._ratioToX(t.ratio);
+    // Ornate central resonator rosette
+    const rcx = w / 2;
+    const rcy = this.centerY;
+    ctx.beginPath();
+    ctx.arc(rcx, rcy, 88, 0, Math.PI * 2);
+    ctx.fillStyle = allAligned ? 'rgba(103, 213, 216, 0.08)' : 'rgba(8, 6, 4, 0.65)';
+    ctx.fill();
+    ctx.strokeStyle = allAligned ? 'rgba(103, 213, 216, 0.55)' : 'rgba(218, 178, 92, 0.32)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(rcx, rcy, 62, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(218, 178, 92, 0.18)';
+    ctx.setLineDash([4, 6]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 2. Strings, target nodes, tuning pegs & movable bridges
+    this.strings.forEach((s, i) => {
+      const isSelected = i === this.selectedString;
+      const targetX = this._ratioToX(s.targetRatio);
+      const bridgeX = this._ratioToX(s.bridgeRatio);
+
+      // Target harmonic node ring
       ctx.beginPath();
-      ctx.arc(tx, this.stringY, 34, 0, Math.PI * 2);
-      ctx.strokeStyle = t.aligned ? '#67d5d8' : 'rgba(103, 213, 216, 0.45)';
-      ctx.lineWidth = t.aligned ? 2.5 : 1.5;
-      ctx.setLineDash(t.aligned ? [] : [5, 5]);
+      ctx.arc(targetX, s.y, 24, 0, Math.PI * 2);
+      ctx.strokeStyle = s.aligned ? '#67d5d8' : 'rgba(103, 213, 216, 0.45)';
+      ctx.lineWidth = s.aligned ? 2.5 : 1.5;
+      ctx.setLineDash(s.aligned ? [] : [4, 4]);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.fillStyle = t.aligned ? '#67d5d8' : '#9b9588';
-      ctx.font = '600 13px ui-monospace, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(t.label, tx, this.stringY - 46);
-    }
+      // String label on the left margin
+      ctx.fillStyle = isSelected ? '#f7dfa6' : '#9b9588';
+      ctx.font = '600 11px ui-monospace, monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${i + 1}`, this.startX - 28, s.y);
 
-    // Vibrating string
-    ctx.beginPath();
-    const segments = 64;
-    for (let i = 0; i <= segments; i++) {
-      const u = i / segments;
-      const sx = this.startX + u * this.length;
-      const envelope = Math.sin(u * Math.PI);
-      const wave = Math.sin(u * Math.PI * 3 + this.phase) * this.amplitude * envelope;
-      const sy = this.stringY + wave;
-      if (i === 0) ctx.moveTo(sx, sy);
-      else ctx.lineTo(sx, sy);
-    }
-    ctx.strokeStyle = allAligned ? '#67d5d8' : '#e2be78';
-    ctx.lineWidth = 3;
-    ctx.shadowColor = allAligned ? '#67d5d8' : '#e2be78';
-    ctx.shadowBlur = this.amplitude > 1 ? 16 : 6;
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-
-    // Tuning pegs (endpoints)
-    for (const px of [this.startX, this.endX]) {
+      // Vibrating string (divided at bridge into resonant & muted portions)
       ctx.beginPath();
-      ctx.arc(px, this.stringY, 12, 0, Math.PI * 2);
-      ctx.fillStyle = '#c9a157';
-      ctx.fill();
-      ctx.strokeStyle = '#f7dfa6';
-      ctx.lineWidth = 2;
+      const segments = 56;
+      for (let k = 0; k <= segments; k++) {
+        const u = k / segments;
+        const sx = this.startX + u * this.length;
+        const env = Math.sin(u * Math.PI);
+        const wave = Math.sin(u * Math.PI * (2 + i) + s.phase) * s.amplitude * env;
+        const sy = s.y + wave;
+        if (k === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.strokeStyle = s.aligned ? '#67d5d8' : isSelected ? '#f7dfa6' : '#c9a157';
+      ctx.lineWidth = isSelected ? 3.2 : 2.2;
+      ctx.shadowColor = s.aligned ? '#67d5d8' : '#e2be78';
+      ctx.shadowBlur = s.amplitude > 1 ? 14 : 4;
       ctx.stroke();
-    }
+      ctx.shadowBlur = 0;
 
-    // Movable bridges
-    this.bridges.forEach((b, i) => {
-      const bx = this._ratioToX(b.ratio);
-      const isDragging = i === this.draggingIndex;
+      // Interactive tuning pegs (anchor points)
+      this._drawPeg(ctx, this.startX, s.y, s.pegAngleL, this.hoveredPeg?.index === i && this.hoveredPeg?.side === 'L');
+      this._drawPeg(ctx, this.endX, s.y, s.pegAngleR, this.hoveredPeg?.index === i && this.hoveredPeg?.side === 'R');
+
+      // Movable brass bridge
+      const isDragging = this.dragging?.stringIndex === i;
       ctx.beginPath();
-      ctx.arc(bx, this.stringY, b.r, 0, Math.PI * 2);
-      ctx.fillStyle = isDragging ? '#f7dfa6' : '#1b2230';
+      ctx.arc(bridgeX, s.y, 16, 0, Math.PI * 2);
+      ctx.fillStyle = isDragging ? '#f7dfa6' : s.aligned ? '#0f2b30' : '#241a10';
       ctx.fill();
-      ctx.strokeStyle = isDragging ? '#ffffff' : '#e2be78';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = isDragging ? '#ffffff' : s.aligned ? '#67d5d8' : '#e2be78';
+      ctx.lineWidth = isSelected ? 3 : 2.2;
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.arc(bx, this.stringY, 5, 0, Math.PI * 2);
-      ctx.fillStyle = isDragging ? '#1b2230' : '#e2be78';
+      ctx.arc(bridgeX, s.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = s.aligned ? '#67d5d8' : '#e2be78';
       ctx.fill();
     });
 
+    // 3. Interactive Measurement Ruler
+    ctx.strokeStyle = 'rgba(218, 178, 92, 0.45)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(this.startX, this.rulerY);
+    ctx.lineTo(this.endX, this.rulerY);
+    ctx.stroke();
+
+    // Minor graduation ticks
+    ctx.strokeStyle = 'rgba(218, 178, 92, 0.25)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 24; i++) {
+      const tx = this.startX + (i / 24) * this.length;
+      const tickH = i % 6 === 0 ? 12 : i % 3 === 0 ? 8 : 5;
+      ctx.beginPath();
+      ctx.moveTo(tx, this.rulerY - tickH);
+      ctx.lineTo(tx, this.rulerY + tickH);
+      ctx.stroke();
+    }
+
+    // Clickable ratio markers along the ruler
+    RATIO_MARKERS.forEach((m, i) => {
+      const mx = this._ratioToX(m.ratio);
+      const hovered = i === this.hoveredMarker;
+      ctx.beginPath();
+      ctx.arc(mx, this.rulerY, hovered ? 11 : 7, 0, Math.PI * 2);
+      ctx.fillStyle = hovered ? '#67d5d8' : '#1b140d';
+      ctx.fill();
+      ctx.strokeStyle = hovered ? '#ffffff' : '#e2be78';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.fillStyle = hovered ? '#67d5d8' : '#d8c398';
+      ctx.font = '600 11px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(m.label, mx, this.rulerY + 14);
+    });
+
+    // 4. Live measurement readout badge
+    const freq = this._getFrequency(active).toFixed(1);
+    const pct = Math.round(active.bridgeRatio * 100);
+    ctx.fillStyle = 'rgba(20, 15, 10, 0.85)';
+    ctx.strokeStyle = 'rgba(218, 178, 92, 0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(w / 2 - 210, this.boardTop - 42, 420, 28, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = allAligned ? '#67d5d8' : '#f7dfa6';
+    ctx.font = '600 12px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(
+      `String ${this.selectedString + 1} (${active.name}) · Length ${pct}% · ${freq} Hz · Tension ${Math.round(active.tension * 100)}%`,
+      w / 2,
+      this.boardTop - 28
+    );
+
     // Status caption
-    ctx.fillStyle = allAligned ? '#67d5d8' : '#9b9588';
-    ctx.font = '15px "Segoe UI", sans-serif';
+    ctx.fillStyle = allAligned ? '#67d5d8' : '#c9b896';
+    ctx.font = '14px "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(
       allAligned
-        ? 'All bridges aligned! Pluck the string (click/sweep or press Space).'
-        : 'Drag each brass bridge onto a glowing ratio node.',
+        ? 'All three strings resonate! Press Space or sweep across to complete.'
+        : 'Drag each bridge to its cyan node, click pegs to tune tension, or click ruler ratios.',
       w / 2,
-      h - 76
+      h - 56
     );
+
+    ctx.restore();
+  }
+
+  _drawPeg(ctx, x, y, angle, hovered) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.arc(0, 0, hovered ? 12 : 10, 0, Math.PI * 2);
+    ctx.fillStyle = hovered ? '#f7dfa6' : '#b88732';
+    ctx.fill();
+    ctx.strokeStyle = hovered ? '#ffffff' : '#fce9b8';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    // Slot notch to make rotation visible
+    ctx.strokeStyle = '#24180b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-6, 0);
+    ctx.lineTo(6, 0);
+    ctx.stroke();
     ctx.restore();
   }
 }
