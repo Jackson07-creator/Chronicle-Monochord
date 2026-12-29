@@ -9,6 +9,7 @@ import { PuzzleManager } from './puzzles/PuzzleManager.js';
 import { HarmonicStringPuzzle } from './puzzles/HarmonicStringPuzzle.js';
 import { ChronoChimePuzzle } from './puzzles/ChronoChimePuzzle.js';
 import { ConstellationBridgePuzzle } from './puzzles/ConstellationBridgePuzzle.js';
+import { FinalManuscriptPuzzle } from './puzzles/FinalManuscriptPuzzle.js';
 
 export const LOGICAL_WIDTH = 1280;
 export const LOGICAL_HEIGHT = 720;
@@ -100,7 +101,8 @@ export class Game {
         })
       )
       .register(new ChronoChimePuzzle())
-      .register(new ConstellationBridgePuzzle());
+      .register(new ConstellationBridgePuzzle())
+      .register(new FinalManuscriptPuzzle());
 
     this._cacheDom();
     this._setupStates();
