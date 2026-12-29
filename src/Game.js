@@ -40,6 +40,13 @@ export class Game {
     this.transitionAlpha = 0.85;
     this.ambientTime = 0;
 
+    // Run-wide progression & cumulative statistics
+    this.runStats = {
+      totalScore: 0,
+      levelsCompleted: 0,
+      totalMistakes: 0,
+    };
+
     // Shared context passed into every modular puzzle
     this.puzzleContext = {
       width: this.width,
@@ -136,6 +143,7 @@ export class Game {
       completeTitle: document.getElementById('complete-title'),
       completeSubtitle: document.getElementById('complete-subtitle'),
       completeStats: document.getElementById('complete-stats'),
+      victoryStats: document.getElementById('victory-stats'),
       btnMute: document.getElementById('btn-mute'),
       settingAudio: document.getElementById('setting-audio'),
       settingVolume: document.getElementById('setting-volume'),
@@ -208,7 +216,10 @@ export class Game {
           const timeLeft = Math.ceil(puzzle?.timeRemaining ?? 0);
           const mistakes = puzzle?.mistakes ?? 0;
           const score = Math.max(100, 1000 + timeLeft * 15 - mistakes * 75);
-          this.dom.completeStats.textContent = `SCORE ${score}  ·  TIME ${timeLeft}s  ·  MISTAKES ${mistakes}`;
+          this.runStats.totalScore += score;
+          this.runStats.levelsCompleted += 1;
+          this.runStats.totalMistakes += mistakes;
+          this.dom.completeStats.textContent = `SCORE ${score}  ·  TOTAL ${this.runStats.totalScore}  ·  TIME ${timeLeft}s  ·  MISTAKES ${mistakes}`;
         }
         updateOverlay(this.dom.complete);
       },
@@ -242,6 +253,10 @@ export class Game {
     this.states.register(GameStates.VICTORY, {
       enter: () => {
         this.audio.playVictory?.();
+        if (this.dom.victoryStats) {
+          const total = this.puzzles.puzzles.length;
+          this.dom.victoryStats.textContent = `TOTAL SCORE ${this.runStats.totalScore}  ·  STAGES ${this.runStats.levelsCompleted}/${total}  ·  MISTAKES ${this.runStats.totalMistakes}`;
+        }
         updateOverlay(this.dom.victory);
       },
       update: (dt) => {
@@ -309,11 +324,14 @@ export class Game {
     });
 
     // DOM buttons
-    document.getElementById('btn-start')?.addEventListener('click', () => {
+    const startFreshRun = () => {
       this.audio.unlock();
+      this.runStats = { totalScore: 0, levelsCompleted: 0, totalMistakes: 0 };
       this.puzzles.load(0);
       this.states.change(GameStates.PLAYING);
-    });
+    };
+
+    document.getElementById('btn-start')?.addEventListener('click', startFreshRun);
 
     document.getElementById('btn-resume')?.addEventListener('click', () => {
       this.states.change(GameStates.PLAYING);
@@ -350,9 +368,10 @@ export class Game {
       this.states.change(GameStates.MENU);
     });
 
-    document.getElementById('btn-restart-all')?.addEventListener('click', () => {
-      this.puzzles.load(0);
-      this.states.change(GameStates.PLAYING);
+    document.getElementById('btn-restart-all')?.addEventListener('click', startFreshRun);
+
+    document.getElementById('btn-victory-menu')?.addEventListener('click', () => {
+      this.states.change(GameStates.MENU);
     });
 
     document.getElementById('btn-reset')?.addEventListener('click', () => {
