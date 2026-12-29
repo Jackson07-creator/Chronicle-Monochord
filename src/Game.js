@@ -36,6 +36,8 @@ export class Game {
     this.manuscript = new ManuscriptRenderer(this.width, this.height);
     this.states = new StateManager();
     this.pulses = [];
+    this.inkSpreads = [];
+    this.transitionAlpha = 0.85;
     this.ambientTime = 0;
 
     // Shared context passed into every modular puzzle
@@ -161,6 +163,9 @@ export class Game {
 
     this.states.onChange((next) => {
       if (this.dom.state) this.dom.state.textContent = next;
+      // Smooth warm parchment transition fade on every state change
+      this.transitionAlpha = 0.45;
+      this.emitInkSpread(this.width / 2, this.height / 2, next === GameStates.GAME_OVER ? 'rgba(139, 30, 30, 0.25)' : 'rgba(226, 190, 120, 0.14)');
     });
 
     this.states.register(GameStates.MENU, {
@@ -417,6 +422,10 @@ export class Game {
     this.pulses.push({ x, y, r: 8, maxR: 150, alpha: 0.9, color });
   }
 
+  emitInkSpread(x, y, color = 'rgba(28, 16, 12, 0.35)') {
+    this.inkSpreads.push({ x, y, r: 12, maxR: 320, alpha: 0.55, color });
+  }
+
   _updatePulses(dt) {
     for (let i = this.pulses.length - 1; i >= 0; i--) {
       const p = this.pulses[i];
@@ -426,10 +435,28 @@ export class Game {
         this.pulses.splice(i, 1);
       }
     }
+    for (let i = this.inkSpreads.length - 1; i >= 0; i--) {
+      const s = this.inkSpreads[i];
+      s.r += 180 * dt;
+      s.alpha = Math.max(0, 0.55 * (1 - s.r / s.maxR));
+      if (s.r >= s.maxR) {
+        this.inkSpreads.splice(i, 1);
+      }
+    }
+    if (this.transitionAlpha > 0) {
+      this.transitionAlpha = Math.max(0, this.transitionAlpha - dt * 1.4);
+    }
   }
 
   _renderPulses(ctx) {
     ctx.save();
+    for (const s of this.inkSpreads) {
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = s.color;
+      ctx.globalAlpha = s.alpha;
+      ctx.fill();
+    }
     for (const p of this.pulses) {
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
@@ -437,6 +464,11 @@ export class Game {
       ctx.globalAlpha = p.alpha;
       ctx.lineWidth = 2.5;
       ctx.stroke();
+    }
+    if (this.transitionAlpha > 0.01) {
+      ctx.globalAlpha = this.transitionAlpha;
+      ctx.fillStyle = '#2b1e12';
+      ctx.fillRect(0, 0, this.width, this.height);
     }
     ctx.restore();
   }
