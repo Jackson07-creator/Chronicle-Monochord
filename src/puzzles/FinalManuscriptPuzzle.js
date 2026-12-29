@@ -24,16 +24,25 @@ export class FinalManuscriptPuzzle extends BasePuzzle {
     this.cx = w / 2;
     this.cy = h / 2 + 8;
     this.time = 0;
-    this.timeRemaining = 90;
+    this.timeRemaining = 85;
     this.mistakes = 0;
     this.draggingIndex = -1;
+    this.hitCooldown = 0;
+    this.context?.gravity?.reset();
 
-    // Three angled monochord string assemblies forming an illuminated triad
+    // Three angled monochord string assemblies requiring simultaneous alignment
     const span = 210;
     this.assemblies = [
       this._makeAssembly('Solar', -Math.PI / 2, span, 0.3, 0.5, '1:2', 220, '#e2be78'),
       this._makeAssembly('Lunar', Math.PI / 6, span, 0.42, 2 / 3, '2:3', 277.18, '#67d5d8'),
       this._makeAssembly('Astral', (5 * Math.PI) / 6, span, 0.56, 0.75, '3:4', 329.63, '#f7dfa6'),
+    ];
+
+    // Moving, cycling ink hazards orbiting around the sacred geometry
+    this.inkHazards = [
+      { orbitR: 155, speed: 0.75, cycleSpeed: 1.2, phase: 0, r: 24, x: 0, y: 0, alpha: 0, active: false },
+      { orbitR: 205, speed: -0.58, cycleSpeed: 1.0, phase: 2.1, r: 26, x: 0, y: 0, alpha: 0, active: false },
+      { orbitR: 120, speed: 0.92, cycleSpeed: 1.4, phase: 4.2, r: 22, x: 0, y: 0, alpha: 0, active: false },
     ];
     this._checkAlignment();
   }
@@ -77,12 +86,13 @@ export class FinalManuscriptPuzzle extends BasePuzzle {
 
   _checkAlignment() {
     for (const a of this.assemblies) {
-      a.aligned = RatioSystem.matchesTarget(a.bridgeRatio, a.targetRatio, 0.032).matched;
+      a.aligned = RatioSystem.matchesTarget(a.bridgeRatio, a.targetRatio, 0.025).matched;
     }
     return this.assemblies.every((a) => a.aligned);
   }
 
   pluckAll() {
+    this.context?.gravity?.recordAction();
     this.assemblies.forEach((a) => {
       a.amplitude = 20;
       const freq = RatioSystem.calculateFrequency(a.baseFreq, 1.0, a.bridgeRatio);
@@ -121,6 +131,9 @@ export class FinalManuscriptPuzzle extends BasePuzzle {
   }
 
   onPointerUp() {
+    if (this.draggingIndex >= 0) {
+      this.context?.gravity?.recordAction();
+    }
     this.draggingIndex = -1;
   }
 
@@ -138,8 +151,42 @@ export class FinalManuscriptPuzzle extends BasePuzzle {
       }
     }
 
+    if (this.hitCooldown > 0) this.hitCooldown = Math.max(0, this.hitCooldown - dt);
+
+    // Update orbiting ink hazards; colliding while dragging incurs a time & mistake penalty
+    const ptr = this.context?.input?.pointer;
+    for (const hzd of this.inkHazards) {
+      const ang = this.time * hzd.speed + hzd.phase;
+      hzd.x = this.cx + Math.cos(ang) * hzd.orbitR;
+      hzd.y = this.cy + Math.sin(ang) * hzd.orbitR;
+      const wave = (Math.sin(this.time * hzd.cycleSpeed + hzd.phase) + 1) / 2;
+      hzd.alpha = wave;
+      hzd.active = wave > 0.55;
+
+      if (
+        hzd.active &&
+        this.draggingIndex >= 0 &&
+        this.hitCooldown <= 0 &&
+        ptr &&
+        CollisionSystem.pointInCircle(ptr.x, ptr.y, hzd.x, hzd.y, hzd.r + 10)
+      ) {
+        this.timeRemaining = Math.max(0, this.timeRemaining - 5);
+        this.mistakes++;
+        this.hitCooldown = 1.0;
+        this.draggingIndex = -1;
+        this.context?.audio?.playPluck(115, 0.5, 0.14);
+        this.context?.emitPulse?.(hzd.x, hzd.y, '#e06c75');
+      }
+    }
+
+    // Apply subtle gravity drift along each axis to unaligned bridges
+    const grav = this.context?.gravity?.direction ?? { x: 0, y: 1 };
     const smooth = 1 - Math.exp(-15 * dt);
-    for (const a of this.assemblies) {
+    this.assemblies.forEach((a, i) => {
+      if (!a.aligned && this.draggingIndex !== i) {
+        const proj = a.ux * grav.x + a.uy * grav.y;
+        a.targetBridgeRatio = Math.max(0.12, Math.min(0.88, a.targetBridgeRatio + proj * 0.045 * dt));
+      }
       a.bridgeRatio += (a.targetBridgeRatio - a.bridgeRatio) * smooth;
       if (a.amplitude > 0.1) {
         a.phase += dt * 32;
@@ -147,7 +194,7 @@ export class FinalManuscriptPuzzle extends BasePuzzle {
       } else {
         a.amplitude = 0;
       }
-    }
+    });
     this._checkAlignment();
   }
 
@@ -266,6 +313,47 @@ export class FinalManuscriptPuzzle extends BasePuzzle {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(a.aligned ? '✓' : a.targetLabel, bridge.x, bridge.y);
+    }
+
+    // Orbiting marginal ink hazards
+    for (const hzd of this.inkHazards) {
+      ctx.save();
+      ctx.globalAlpha = 0.18 + hzd.alpha * 0.82;
+      ctx.beginPath();
+      ctx.arc(hzd.x, hzd.y, hzd.r, 0, Math.PI * 2);
+      ctx.fillStyle = hzd.active ? 'rgba(28, 12, 16, 0.92)' : 'rgba(28, 22, 18, 0.45)';
+      ctx.fill();
+      ctx.strokeStyle = hzd.active ? '#e06c75' : 'rgba(155, 130, 110, 0.5)';
+      ctx.lineWidth = hzd.active ? 2.5 : 1.5;
+      if (!hzd.active) ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (hzd.active) {
+        ctx.fillStyle = '#e06c75';
+        ctx.font = '700 13px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('✦', hzd.x, hzd.y);
+      }
+      ctx.restore();
+    }
+
+    // Gravity compass badge in top-right corner
+    const gravity = this.context.gravity;
+    if (gravity) {
+      const dir = gravity.direction;
+      ctx.fillStyle = 'rgba(20, 15, 10, 0.85)';
+      ctx.strokeStyle = 'rgba(218, 178, 92, 0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(w - 210, 50, 160, 34, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f7dfa6';
+      ctx.font = '600 12px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`GRAVITY ${dir.arrow} · ${gravity.progressInCycle}/5`, w - 130, 67);
     }
 
     // Center golden seal
