@@ -258,3 +258,352 @@ kbd {
   font-size: 0.75rem;
   margin-right: 4px;
 }
+
+/* ===== Illuminated Medieval Manuscript Menu ===== */
+.menu-overlay {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(92, 66, 26, 0.28) 0%, rgba(10, 8, 6, 0.88) 72%);
+  overflow: hidden;
+}
+
+.manuscript-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.magic-symbol {
+  position: absolute;
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  color: rgba(242, 206, 126, 0.45);
+  text-shadow: 0 0 14px rgba(242, 206, 126, 0.65);
+  animation: floatSymbol 9s ease-in-out infinite;
+}
+
+.sym-1 { top: 12%; left: 10%; font-size: 1.8rem; animation-delay: 0s; }
+.sym-2 { top: 20%; right: 12%; font-size: 2.1rem; animation-delay: -2s; }
+.sym-3 { bottom: 18%; left: 14%; font-size: 2rem; animation-delay: -4s; }
+.sym-4 { bottom: 14%; right: 11%; font-size: 1.7rem; animation-delay: -1.5s; }
+.sym-5 { top: 52%; left: 6%; font-size: 1.5rem; animation-delay: -3.2s; }
+.sym-6 { top: 48%; right: 7%; font-size: 1.9rem; animation-delay: -5.1s; }
+
+@keyframes floatSymbol {
+  0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.35; }
+  50% { transform: translateY(-14px) rotate(12deg); opacity: 0.85; }
+}
+
+.manuscript-card {
+  position: relative;
+  max-width: 560px;
+  width: calc(100% - 36px);
+  padding: 40px 42px 32px;
+  border-radius: 14px;
+  text-align: center;
+  color: #2b1d0e;
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  background:
+    radial-gradient(circle at 20% 18%, rgba(255, 248, 224, 0.72), transparent 52%),
+    radial-gradient(circle at 82% 85%, rgba(168, 124, 62, 0.28), transparent 55%),
+    linear-gradient(155deg, #f3e6c6 0%, #e5cf9e 48%, #d4b578 100%);
+  border: 2px solid #b88732;
+  box-shadow:
+    0 0 0 5px rgba(21, 16, 10, 0.85),
+    0 0 0 7px rgba(218, 178, 92, 0.72),
+    0 0 42px rgba(226, 190, 120, 0.28),
+    inset 0 0 55px rgba(112, 74, 24, 0.32);
+  animation: parchmentBreathe 7s ease-in-out infinite;
+}
+
+.manuscript-subcard {
+  max-width: 540px;
+  padding: 34px 36px 28px;
+}
+
+.manuscript-card::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(154, 108, 32, 0.55);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+@keyframes parchmentBreathe {
+  0%, 100% {
+    box-shadow:
+      0 0 0 5px rgba(21, 16, 10, 0.85),
+      0 0 0 7px rgba(218, 178, 92, 0.65),
+      0 0 36px rgba(226, 190, 120, 0.22),
+      inset 0 0 55px rgba(112, 74, 24, 0.32);
+  }
+  50% {
+    box-shadow:
+      0 0 0 5px rgba(21, 16, 10, 0.85),
+      0 0 0 7px rgba(247, 223, 166, 0.9),
+      0 0 56px rgba(247, 210, 120, 0.42),
+      inset 0 0 48px rgba(112, 74, 24, 0.26);
+  }
+}
+
+.corner-ornament {
+  position: absolute;
+  font-size: 1.5rem;
+  color: #9e6c1e;
+  text-shadow: 0 0 8px rgba(255, 224, 140, 0.7);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.corner-tl { top: 14px; left: 16px; transform: rotate(-45deg); }
+.corner-tr { top: 14px; right: 16px; transform: rotate(45deg) scaleX(-1); }
+.corner-bl { bottom: 14px; left: 16px; transform: rotate(-135deg); }
+.corner-br { bottom: 14px; right: 16px; transform: rotate(135deg) scaleX(-1); }
+
+.illuminated-seal {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.seal-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px dashed rgba(154, 108, 32, 0.8);
+  animation: spinSlow 24s linear infinite;
+}
+
+.seal-glyph {
+  font-size: 1.7rem;
+  color: #7c4d10;
+  text-shadow: 0 0 12px rgba(255, 212, 110, 0.85);
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.manuscript-eyebrow {
+  color: #7a4e13;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  margin-bottom: 6px;
+}
+
+.manuscript-title {
+  font-size: 2.35rem;
+  letter-spacing: 0.05em;
+  color: #3a2308;
+  text-shadow:
+    0 1px 0 rgba(255, 244, 204, 0.9),
+    0 0 18px rgba(236, 184, 72, 0.55);
+  margin-bottom: 8px;
+  animation: titleGlow 3.6s ease-in-out infinite;
+}
+
+.manuscript-heading {
+  font-size: 1.9rem;
+  color: #3a2308;
+  text-shadow: 0 0 14px rgba(236, 184, 72, 0.45);
+  margin-bottom: 6px;
+}
+
+@keyframes titleGlow {
+  0%, 100% { text-shadow: 0 1px 0 rgba(255, 244, 204, 0.9), 0 0 14px rgba(236, 184, 72, 0.4); }
+  50% { text-shadow: 0 1px 0 rgba(255, 248, 216, 1), 0 0 26px rgba(255, 205, 92, 0.8); }
+}
+
+.gold-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 10px auto 16px;
+  width: 78%;
+  color: #9e6c1e;
+}
+
+.gold-divider span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #9e6c1e, transparent);
+}
+
+.gold-divider em {
+  font-style: normal;
+  font-size: 1rem;
+  text-shadow: 0 0 10px rgba(255, 210, 100, 0.85);
+}
+
+.manuscript-subtitle {
+  color: #4b3419;
+  font-size: 1rem;
+  line-height: 1.55;
+  margin-bottom: 24px;
+}
+
+.drop-cap {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #8b1e1e;
+  margin-right: 1px;
+  text-shadow: 0 0 8px rgba(212, 160, 62, 0.45);
+}
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 280px;
+  margin: 0 auto 20px;
+}
+
+.btn-manuscript {
+  position: relative;
+  padding: 12px 22px;
+  border-radius: 6px;
+  border: 1.5px solid #8f631d;
+  background: linear-gradient(180deg, rgba(255, 245, 215, 0.72), rgba(210, 173, 104, 0.75));
+  color: #2c1a08;
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(68, 42, 10, 0.22), inset 0 1px 0 rgba(255, 252, 238, 0.85);
+  transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.btn-manuscript:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(180deg, rgba(255, 250, 230, 0.95), rgba(232, 194, 118, 0.92));
+  box-shadow: 0 6px 18px rgba(182, 130, 38, 0.42), 0 0 14px rgba(255, 218, 122, 0.55);
+}
+
+.btn-manuscript:active {
+  transform: translateY(0);
+}
+
+.btn-manuscript-primary {
+  background: linear-gradient(180deg, #9d2929 0%, #6d1515 100%);
+  border-color: #d8ad56;
+  color: #fce9b8;
+  text-shadow: 0 0 10px rgba(255, 224, 140, 0.5);
+  box-shadow: 0 4px 16px rgba(92, 18, 18, 0.45), inset 0 1px 0 rgba(255, 220, 148, 0.4);
+}
+
+.btn-manuscript-primary:hover {
+  background: linear-gradient(180deg, #b53232 0%, #7f1a1a 100%);
+  box-shadow: 0 6px 22px rgba(182, 130, 38, 0.55), 0 0 16px rgba(255, 212, 110, 0.5);
+}
+
+.btn-glyph {
+  font-size: 0.9rem;
+  opacity: 0.85;
+  margin: 0 4px;
+}
+
+.runic-footer {
+  font-size: 0.85rem;
+  letter-spacing: 0.25em;
+  color: #8a5f1f;
+  opacity: 0.85;
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: left;
+  margin: 18px 0 26px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(154, 108, 32, 0.35);
+  background: rgba(255, 248, 228, 0.45);
+  color: #36220b;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.setting-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #8b1e1e;
+  cursor: pointer;
+}
+
+.howto-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+  margin: 14px 0 24px;
+}
+
+.howto-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(154, 108, 32, 0.35);
+  background: rgba(255, 248, 228, 0.45);
+}
+
+.howto-glyph {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #8b1e1e;
+  color: #fce9b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.howto-item strong {
+  display: block;
+  color: #3a2308;
+  margin-bottom: 2px;
+}
+
+.howto-item p {
+  font-size: 0.88rem;
+  color: #4f361b;
+  line-height: 1.4;
+}
+
+.howto-item kbd {
+  background: rgba(139, 30, 30, 0.1);
+  border-color: rgba(139, 30, 30, 0.35);
+  color: #6d1515;
+}
+
+/* Reduced motion & glow toggles */
+body.no-glow .manuscript-title,
+body.no-glow .magic-symbol,
+body.no-glow .seal-glyph {
+  text-shadow: none;
+}
+
+body.reduce-motion .manuscript-card,
+body.reduce-motion .magic-symbol,
+body.reduce-motion .seal-ring,
+body.reduce-motion .manuscript-title {
+  animation: none;
+}

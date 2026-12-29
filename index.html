@@ -29,23 +29,130 @@
     <main class="stage-wrap">
       <canvas id="game-canvas" width="1280" height="720"></canvas>
 
-      <!-- Menu Overlay -->
-      <div id="overlay-menu" class="overlay visible">
-        <div class="overlay-card">
-          <p class="eyebrow">A RESONANT PUZZLE ENGINE</p>
-          <h1>Chronicle Monochord</h1>
-          <p class="subtitle">
-            Tune tensioned strings, align harmonic bridges, and navigate chronological echoes.
-          </p>
-          <div class="overlay-actions">
-            <button id="btn-start" class="btn btn-primary">Begin Chronicle</button>
+      <!-- Menu Overlay: Illuminated Medieval Manuscript -->
+      <div id="overlay-menu" class="overlay visible menu-overlay">
+        <div class="manuscript-backdrop">
+          <span class="magic-symbol sym-1" aria-hidden="true">✦</span>
+          <span class="magic-symbol sym-2" aria-hidden="true">☉</span>
+          <span class="magic-symbol sym-3" aria-hidden="true">☽</span>
+          <span class="magic-symbol sym-4" aria-hidden="true">◈</span>
+          <span class="magic-symbol sym-5" aria-hidden="true">✧</span>
+          <span class="magic-symbol sym-6" aria-hidden="true">☥</span>
+        </div>
+
+        <div class="manuscript-card">
+          <div class="corner-ornament corner-tl" aria-hidden="true">❦</div>
+          <div class="corner-ornament corner-tr" aria-hidden="true">❦</div>
+          <div class="corner-ornament corner-bl" aria-hidden="true">❦</div>
+          <div class="corner-ornament corner-br" aria-hidden="true">❦</div>
+
+          <div class="illuminated-seal" aria-hidden="true">
+            <span class="seal-ring"></span>
+            <span class="seal-glyph">◈</span>
           </div>
-          <div class="controls-legend">
-            <span><kbd>Drag</kbd> Move Bridges / Pluck</span>
-            <span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> Guide Orb</span>
-            <span><kbd>Space</kbd> Pluck / Pulse</span>
-            <span><kbd>R</kbd> Reset</span>
-            <span><kbd>Esc</kbd> Pause</span>
+
+          <p class="eyebrow manuscript-eyebrow">CODEX HARMONICA · LIBER I</p>
+          <h1 class="manuscript-title">Chronicle Monochord</h1>
+          <div class="gold-divider" aria-hidden="true">
+            <span></span><em>✦</em><span></span>
+          </div>
+          <p class="subtitle manuscript-subtitle">
+            <span class="drop-cap">T</span>une the sacred strings, align the golden bridges, and awaken the echoes sealed within the parchment.
+          </p>
+
+          <nav class="menu-buttons" aria-label="Main Menu">
+            <button id="btn-start" class="btn-manuscript btn-manuscript-primary">
+              <span class="btn-glyph">✦</span> PLAY <span class="btn-glyph">✦</span>
+            </button>
+            <button id="btn-open-settings" class="btn-manuscript">
+              <span class="btn-glyph">☉</span> SETTINGS
+            </button>
+            <button id="btn-open-howto" class="btn-manuscript">
+              <span class="btn-glyph">☽</span> HOW TO PLAY
+            </button>
+          </nav>
+
+          <div class="runic-footer" aria-hidden="true">
+            ✦ · ☉ · ☽ · ◈ · ✧ · ☽ · ☉ · ✦
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Overlay -->
+      <div id="overlay-settings" class="overlay">
+        <div class="manuscript-card manuscript-subcard">
+          <div class="corner-ornament corner-tl" aria-hidden="true">❦</div>
+          <div class="corner-ornament corner-tr" aria-hidden="true">❦</div>
+          <div class="corner-ornament corner-bl" aria-hidden="true">❦</div>
+          <div class="corner-ornament corner-br" aria-hidden="true">❦</div>
+
+          <p class="eyebrow manuscript-eyebrow">SCRIPTORIUM OPTIONS</p>
+          <h2 class="manuscript-heading">Settings</h2>
+          <div class="gold-divider" aria-hidden="true">
+            <span></span><em>◈</em><span></span>
+          </div>
+
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>Chime &amp; String Audio</span>
+              <input id="setting-audio" type="checkbox" checked />
+            </label>
+            <label class="setting-row">
+              <span>Golden Candlelight Glow</span>
+              <input id="setting-glow" type="checkbox" checked />
+            </label>
+            <label class="setting-row">
+              <span>Reduce Animations</span>
+              <input id="setting-reduced-motion" type="checkbox" />
+            </label>
+          </div>
+
+          <div class="overlay-actions">
+            <button id="btn-settings-back" class="btn-manuscript btn-manuscript-primary">RETURN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- How To Play Overlay -->
+      <div id="overlay-howto" class="overlay">
+        <div class="manuscript-card manuscript-subcard">
+          <div class="corner-ornament corner-tl" aria-hidden="true">❦</div>
+          <div class="corner-ornament corner-tr" aria-hidden="true">❦</div>
+          <div class="corner-ornament corner-bl" aria-hidden="true">❦</div>
+          <div class="corner-ornament corner-br" aria-hidden="true">❦</div>
+
+          <p class="eyebrow manuscript-eyebrow">THE SCRIBE’S GUIDE</p>
+          <h2 class="manuscript-heading">How to Play</h2>
+          <div class="gold-divider" aria-hidden="true">
+            <span></span><em>✧</em><span></span>
+          </div>
+
+          <div class="howto-list">
+            <div class="howto-item">
+              <span class="howto-glyph">I</span>
+              <div>
+                <strong>Tune the String</strong>
+                <p>Drag brass bridges onto glowing ratio nodes, then sweep across the string or press <kbd>Space</kbd> to pluck.</p>
+              </div>
+            </div>
+            <div class="howto-item">
+              <span class="howto-glyph">II</span>
+              <div>
+                <strong>Guide the Resonance Orb</strong>
+                <p>Use <kbd>WASD</kbd> / <kbd>↑↓←→</kbd> or hold the mouse to navigate gates and strike chimes in order.</p>
+              </div>
+            </div>
+            <div class="howto-item">
+              <span class="howto-glyph">III</span>
+              <div>
+                <strong>Align the Seals</strong>
+                <p>Click rings or press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> to turn the astrolabe chords upright.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="overlay-actions">
+            <button id="btn-howto-back" class="btn-manuscript btn-manuscript-primary">RETURN</button>
           </div>
         </div>
       </div>

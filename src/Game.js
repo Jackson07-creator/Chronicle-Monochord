@@ -61,22 +61,35 @@ export class Game {
       state: document.getElementById('hud-state'),
       fps: document.getElementById('hud-fps'),
       menu: document.getElementById('overlay-menu'),
+      settings: document.getElementById('overlay-settings'),
+      howto: document.getElementById('overlay-howto'),
       pause: document.getElementById('overlay-pause'),
       complete: document.getElementById('overlay-complete'),
       victory: document.getElementById('overlay-victory'),
       completeTitle: document.getElementById('complete-title'),
       completeSubtitle: document.getElementById('complete-subtitle'),
       btnMute: document.getElementById('btn-mute'),
+      settingAudio: document.getElementById('setting-audio'),
+      settingGlow: document.getElementById('setting-glow'),
+      settingReducedMotion: document.getElementById('setting-reduced-motion'),
     };
   }
 
   _setupStates() {
     const updateOverlay = (activeOverlay) => {
-      const all = [this.dom.menu, this.dom.pause, this.dom.complete, this.dom.victory];
+      const all = [
+        this.dom.menu,
+        this.dom.settings,
+        this.dom.howto,
+        this.dom.pause,
+        this.dom.complete,
+        this.dom.victory,
+      ];
       for (const el of all) {
         if (el) el.classList.toggle('visible', el === activeOverlay);
       }
     };
+    this._updateOverlay = updateOverlay;
 
     this.states.onChange((next) => {
       if (this.dom.state) this.dom.state.textContent = next;
@@ -248,6 +261,38 @@ export class Game {
     this.dom.btnMute?.addEventListener('click', () => {
       const muted = this.audio.toggleMute();
       this.dom.btnMute.textContent = muted ? '✕' : '♪';
+      if (this.dom.settingAudio) this.dom.settingAudio.checked = !muted;
+    });
+
+    // Illuminated Manuscript Menu sub-panels
+    document.getElementById('btn-open-settings')?.addEventListener('click', () => {
+      this._updateOverlay(this.dom.settings);
+    });
+
+    document.getElementById('btn-settings-back')?.addEventListener('click', () => {
+      this._updateOverlay(this.dom.menu);
+    });
+
+    document.getElementById('btn-open-howto')?.addEventListener('click', () => {
+      this._updateOverlay(this.dom.howto);
+    });
+
+    document.getElementById('btn-howto-back')?.addEventListener('click', () => {
+      this._updateOverlay(this.dom.menu);
+    });
+
+    this.dom.settingAudio?.addEventListener('change', (e) => {
+      const enabled = e.target.checked;
+      this.audio.muted = !enabled;
+      if (this.dom.btnMute) this.dom.btnMute.textContent = enabled ? '♪' : '✕';
+    });
+
+    this.dom.settingGlow?.addEventListener('change', (e) => {
+      document.body.classList.toggle('no-glow', !e.target.checked);
+    });
+
+    this.dom.settingReducedMotion?.addEventListener('change', (e) => {
+      document.body.classList.toggle('reduce-motion', e.target.checked);
     });
 
     window.addEventListener('resize', () => this._configureCanvas());
