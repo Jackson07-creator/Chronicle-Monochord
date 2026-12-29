@@ -10,13 +10,28 @@ import { RatioSystem, HARMONIC_INTERVALS } from '../engine/RatioSystem.js';
 const RATIO_MARKERS = HARMONIC_INTERVALS;
 
 export class HarmonicStringPuzzle extends BasePuzzle {
-  constructor() {
+  /**
+   * @param {object} [config]
+   * @param {string} [config.id]
+   * @param {string} [config.title]
+   * @param {string} [config.hint]
+   * @param {string} [config.completionText]
+   * @param {number} [config.tolerance]
+   * @param {Array<{name: string, baseFreq: number, bridgeRatio: number, targetRatio: number, targetLabel: string}>} [config.stringDefs]
+   */
+  constructor(config = {}) {
     super({
-      id: 'first-string',
-      title: 'I. The First String',
-      hint: 'Drag brass bridges to the cyan nodes, click tuning pegs or ruler ratios, then pluck to resonate',
-      completionText: 'The monochord rings in pure harmonic proportion.',
+      id: config.id ?? 'first-string',
+      title: config.title ?? 'I. The First String',
+      hint: config.hint ?? 'Drag brass bridges to the target ratio nodes (or use A/D, ←/→), then pluck with Space',
+      completionText: config.completionText ?? 'The monochord rings in pure harmonic proportion.',
     });
+    this.tolerance = config.tolerance ?? 0.024;
+    this.stringDefs = config.stringDefs ?? [
+      { name: 'Bass', baseFreq: 164.81, bridgeRatio: 0.2, targetRatio: 0.25, targetLabel: '1:4' },
+      { name: 'Tenor', baseFreq: 220.0, bridgeRatio: 0.39, targetRatio: 0.5, targetLabel: '1:2' },
+      { name: 'Treble', baseFreq: 329.63, bridgeRatio: 0.84, targetRatio: 0.75, targetLabel: '3/4' },
+    ];
   }
 
   reset() {
@@ -35,59 +50,31 @@ export class HarmonicStringPuzzle extends BasePuzzle {
     this.boardTop = this.centerY - 122;
     this.boardH = 278;
 
-    this.selectedString = 1; // Central string selected by default
-    this.dragging = null; // { stringIndex, type: 'bridge' }
+    this.selectedString = 0;
+    this.dragging = null;
     this.hoveredMarker = -1;
     this.hoveredPeg = null;
 
-    // Three tensioned monochord strings
-    this.strings = [
-      {
-        name: 'Bass',
-        y: this.centerY - 58,
-        baseFreq: 164.81, // E3
-        tension: 1.0,
-        bridgeRatio: 0.2,
-        targetBridgeRatio: 0.2,
-        targetRatio: 0.25,
-        targetLabel: '1/4',
-        amplitude: 0,
-        phase: 0,
-        pegAngleL: 0,
-        pegAngleR: 0,
-        aligned: false,
-      },
-      {
-        name: 'Tenor',
-        y: this.centerY,
-        baseFreq: 220.0, // A3
-        tension: 1.0,
-        bridgeRatio: 0.39,
-        targetBridgeRatio: 0.39,
-        targetRatio: 0.5,
-        targetLabel: '1/2',
-        amplitude: 0,
-        phase: 0,
-        pegAngleL: 0,
-        pegAngleR: 0,
-        aligned: false,
-      },
-      {
-        name: 'Treble',
-        y: this.centerY + 58,
-        baseFreq: 329.63, // E4
-        tension: 1.0,
-        bridgeRatio: 0.84,
-        targetBridgeRatio: 0.84,
-        targetRatio: 0.75,
-        targetLabel: '3/4',
-        amplitude: 0,
-        phase: 0,
-        pegAngleL: 0,
-        pegAngleR: 0,
-        aligned: false,
-      },
-    ];
+    // Space strings evenly based on puzzle complexity (1, 2, or 3 strings)
+    const count = this.stringDefs.length;
+    const spacing = count === 1 ? 0 : count === 2 ? 78 : 58;
+    const topY = this.centerY - ((count - 1) * spacing) / 2;
+
+    this.strings = this.stringDefs.map((def, i) => ({
+      name: def.name,
+      y: topY + i * spacing,
+      baseFreq: def.baseFreq,
+      tension: 1.0,
+      bridgeRatio: def.bridgeRatio,
+      targetBridgeRatio: def.bridgeRatio,
+      targetRatio: def.targetRatio,
+      targetLabel: def.targetLabel,
+      amplitude: 0,
+      phase: 0,
+      pegAngleL: 0,
+      pegAngleR: 0,
+      aligned: false,
+    }));
 
     this._checkAlignment();
   }
@@ -106,10 +93,10 @@ export class HarmonicStringPuzzle extends BasePuzzle {
 
   _checkAlignment() {
     for (const s of this.strings) {
-      const check = RatioSystem.matchesTarget(s.bridgeRatio, s.targetRatio, 0.022);
+      const check = RatioSystem.matchesTarget(s.bridgeRatio, s.targetRatio, this.tolerance);
       s.aligned = check.matched;
       s.accuracy = check.accuracy;
-      s.division = RatioSystem.analyzeDivision(s.bridgeRatio, 0.022);
+      s.division = RatioSystem.analyzeDivision(s.bridgeRatio, this.tolerance);
     }
     return this.strings.every((s) => s.aligned);
   }
@@ -344,14 +331,27 @@ export class HarmonicStringPuzzle extends BasePuzzle {
       const targetX = this._ratioToX(s.targetRatio);
       const bridgeX = this._ratioToX(s.bridgeRatio);
 
-      // Target harmonic node ring
+      // Target harmonic node ring & clear target ratio label
       ctx.beginPath();
       ctx.arc(targetX, s.y, 24, 0, Math.PI * 2);
-      ctx.strokeStyle = s.aligned ? '#67d5d8' : 'rgba(103, 213, 216, 0.45)';
+      ctx.strokeStyle = s.aligned ? '#67d5d8' : 'rgba(103, 213, 216, 0.55)';
       ctx.lineWidth = s.aligned ? 2.5 : 1.5;
       ctx.setLineDash(s.aligned ? [] : [4, 4]);
       ctx.stroke();
       ctx.setLineDash([]);
+
+      ctx.fillStyle = s.aligned ? '#67d5d8' : '#e2be78';
+      ctx.font = '700 10px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(`TARGET ${s.targetLabel}`, targetX, s.y - 28);
+
+      // Right-side alignment feedback badge (✓ / ✕)
+      ctx.fillStyle = s.aligned ? '#67d5d8' : '#e08a7a';
+      ctx.font = '700 11px ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(s.aligned ? '✓' : '✕', this.endX + 24, s.y);
 
       // String label on the left margin
       ctx.fillStyle = isSelected ? '#f7dfa6' : '#9b9588';

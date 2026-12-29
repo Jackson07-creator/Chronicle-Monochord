@@ -38,7 +38,45 @@ export class Game {
 
     this.puzzles = new PuzzleManager(this.puzzleContext);
     this.puzzles
-      .register(new HarmonicStringPuzzle())
+      .register(
+        new HarmonicStringPuzzle({
+          id: 'ratio-octave',
+          title: 'I. The Octave Seal',
+          hint: 'Align the bridge to the 1:2 target node (drag or A/D, ←/→), then pluck with Space',
+          completionText: 'Pure octave resonance achieved (1:2).',
+          tolerance: 0.03,
+          stringDefs: [
+            { name: 'Tenor', baseFreq: 220.0, bridgeRatio: 0.3, targetRatio: 0.5, targetLabel: '1:2' },
+          ],
+        })
+      )
+      .register(
+        new HarmonicStringPuzzle({
+          id: 'ratio-fifth',
+          title: 'II. The Perfect Fifth',
+          hint: 'Align both bridges to 1:2 and 2:3 (W/S to switch strings), then pluck with Space',
+          completionText: 'The octave and fifth sing in unison.',
+          tolerance: 0.025,
+          stringDefs: [
+            { name: 'Bass', baseFreq: 164.81, bridgeRatio: 0.28, targetRatio: 0.5, targetLabel: '1:2' },
+            { name: 'Tenor', baseFreq: 220.0, bridgeRatio: 0.82, targetRatio: 2 / 3, targetLabel: '2:3' },
+          ],
+        })
+      )
+      .register(
+        new HarmonicStringPuzzle({
+          id: 'ratio-triad',
+          title: 'III. The Harmonic Triad',
+          hint: 'Align all three bridges to 1:4, 1:3, and 3:4, then pluck to seal the chord',
+          completionText: 'All three mathematical ratios ring in pure harmony.',
+          tolerance: 0.02,
+          stringDefs: [
+            { name: 'Bass', baseFreq: 164.81, bridgeRatio: 0.42, targetRatio: 0.25, targetLabel: '1:4' },
+            { name: 'Tenor', baseFreq: 220.0, bridgeRatio: 0.62, targetRatio: 1 / 3, targetLabel: '1:3' },
+            { name: 'Treble', baseFreq: 329.63, bridgeRatio: 0.55, targetRatio: 0.75, targetLabel: '3:4' },
+          ],
+        })
+      )
       .register(new ChronoChimePuzzle())
       .register(new ConstellationBridgePuzzle());
 
