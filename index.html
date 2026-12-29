@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chronicle Monochord</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="hud-bar">
+      <div class="hud-brand">
+        <span class="brand-glyph">◈</span>
+        <span class="brand-title">Chronicle Monochord</span>
+      </div>
+      <div class="hud-center">
+        <span id="hud-puzzle-name" class="hud-pill">I. The First String</span>
+        <span id="hud-hint" class="hud-hint">Drag bridges to the glowing nodes, then pluck the string</span>
+      </div>
+      <div class="hud-controls">
+        <span id="hud-state" class="hud-badge">MENU</span>
+        <span id="hud-fps" class="hud-fps">60 FPS</span>
+        <button id="btn-mute" class="btn btn-icon" title="Toggle Audio">♪</button>
+        <button id="btn-reset" class="btn btn-icon" title="Reset Puzzle (R)">↺</button>
+        <button id="btn-pause" class="btn btn-icon" title="Pause (Esc)">❚❚</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+      <!-- Menu Overlay -->
+      <div id="overlay-menu" class="overlay visible">
+        <div class="overlay-card">
+          <p class="eyebrow">A RESONANT PUZZLE ENGINE</p>
+          <h1>Chronicle Monochord</h1>
+          <p class="subtitle">
+            Tune tensioned strings, align harmonic bridges, and navigate chronological echoes.
+          </p>
+          <div class="overlay-actions">
+            <button id="btn-start" class="btn btn-primary">Begin Chronicle</button>
+          </div>
+          <div class="controls-legend">
+            <span><kbd>Drag</kbd> Move Bridges / Pluck</span>
+            <span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> Guide Orb</span>
+            <span><kbd>Space</kbd> Pluck / Pulse</span>
+            <span><kbd>R</kbd> Reset</span>
+            <span><kbd>Esc</kbd> Pause</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="overlay-pause" class="overlay">
+        <div class="overlay-card">
+          <p class="eyebrow">CHRONICLE SUSPENDED</p>
+          <h2>Paused</h2>
+          <div class="overlay-actions">
+            <button id="btn-resume" class="btn btn-primary">Resume</button>
+            <button id="btn-pause-reset" class="btn">Restart Puzzle</button>
+            <button id="btn-to-menu" class="btn">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Puzzle Complete Overlay -->
+      <div id="overlay-complete" class="overlay">
+        <div class="overlay-card">
+          <p class="eyebrow">HARMONY RESTORED</p>
+          <h2 id="complete-title">Puzzle Complete</h2>
+          <p id="complete-subtitle" class="subtitle">The string resonates in pure ratio.</p>
+          <div class="overlay-actions">
+            <button id="btn-next" class="btn btn-primary">Next Chronicle</button>
+            <button id="btn-replay" class="btn">Replay</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory Overlay -->
+      <div id="overlay-victory" class="overlay">
+        <div class="overlay-card">
+          <p class="eyebrow">ALL SEALS UNBOUND</p>
+          <h2>Chronicle Complete</h2>
+          <p class="subtitle">
+            You have mastered every harmonic ratio of the Monochord.
+          </p>
+          <div class="overlay-actions">
+            <button id="btn-restart-all" class="btn btn-primary">Play Again</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
