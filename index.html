@@ -170,15 +170,29 @@
         </div>
       </div>
 
-      <!-- Puzzle Complete Overlay -->
+      <!-- Puzzle Complete / You Win Overlay -->
       <div id="overlay-complete" class="overlay">
         <div class="overlay-card">
-          <p class="eyebrow">HARMONY RESTORED</p>
-          <h2 id="complete-title">Puzzle Complete</h2>
+          <p class="eyebrow">HARMONY RESTORED · YOU WIN</p>
+          <h2 id="complete-title">Level Complete</h2>
           <p id="complete-subtitle" class="subtitle">The string resonates in pure ratio.</p>
+          <p id="complete-stats" class="subtitle" style="color: var(--gold-bright); font-family: ui-monospace, monospace; font-size: 0.88rem; margin-top: -12px;"></p>
           <div class="overlay-actions">
-            <button id="btn-next" class="btn btn-primary">Next Chronicle</button>
+            <button id="btn-next" class="btn btn-primary">Continue to Next Level</button>
             <button id="btn-replay" class="btn">Replay</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over / Time Out Overlay -->
+      <div id="overlay-gameover" class="overlay">
+        <div class="overlay-card">
+          <p class="eyebrow" style="color: var(--danger);">TIME EXPIRED</p>
+          <h2>Game Over</h2>
+          <p class="subtitle">The ink has consumed the manuscript before harmony was restored.</p>
+          <div class="overlay-actions">
+            <button id="btn-retry" class="btn btn-primary">Retry Level</button>
+            <button id="btn-gameover-menu" class="btn">Main Menu</button>
           </div>
         </div>
       </div>

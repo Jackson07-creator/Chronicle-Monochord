@@ -257,7 +257,7 @@ export class HarmonicStringPuzzle extends BasePuzzle {
     if (!this.solved) {
       this.timeRemaining = Math.max(0, this.timeRemaining - dt);
       if (this.timeRemaining <= 0) {
-        this.reset();
+        this.context?.onGameOver?.(this);
         return;
       }
     }

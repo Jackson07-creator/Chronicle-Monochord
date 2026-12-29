@@ -7,6 +7,7 @@ export const GameStates = Object.freeze({
   PLAYING: 'PLAYING',
   PAUSED: 'PAUSED',
   PUZZLE_COMPLETE: 'PUZZLE_COMPLETE',
+  GAME_OVER: 'GAME_OVER',
   VICTORY: 'VICTORY',
 });
 

@@ -46,6 +46,12 @@ export class Game {
       gravity: this.gravity,
       collisions: CollisionSystem,
       emitPulse: (x, y, color) => this.emitPulse(x, y, color),
+      onGameOver: () => {
+        if (this.states.is(GameStates.PLAYING)) {
+          this.audio.playPluck(110, 1.2, 0.16);
+          this.states.change(GameStates.GAME_OVER);
+        }
+      },
     };
 
     this.puzzles = new PuzzleManager(this.puzzleContext);
@@ -121,9 +127,11 @@ export class Game {
       howto: document.getElementById('overlay-howto'),
       pause: document.getElementById('overlay-pause'),
       complete: document.getElementById('overlay-complete'),
+      gameover: document.getElementById('overlay-gameover'),
       victory: document.getElementById('overlay-victory'),
       completeTitle: document.getElementById('complete-title'),
       completeSubtitle: document.getElementById('complete-subtitle'),
+      completeStats: document.getElementById('complete-stats'),
       btnMute: document.getElementById('btn-mute'),
       settingAudio: document.getElementById('setting-audio'),
       settingGlow: document.getElementById('setting-glow'),
@@ -139,6 +147,7 @@ export class Game {
         this.dom.howto,
         this.dom.pause,
         this.dom.complete,
+        this.dom.gameover,
         this.dom.victory,
       ];
       for (const el of all) {
@@ -185,10 +194,29 @@ export class Game {
     this.states.register(GameStates.PUZZLE_COMPLETE, {
       enter: (_prev, payload) => {
         const puzzle = payload?.puzzle;
-        if (this.dom.completeTitle) this.dom.completeTitle.textContent = puzzle?.title ?? 'Puzzle Complete';
+        if (this.dom.completeTitle) this.dom.completeTitle.textContent = puzzle?.title ?? 'Level Complete';
         if (this.dom.completeSubtitle) this.dom.completeSubtitle.textContent = puzzle?.completionText ?? '';
+        if (this.dom.completeStats) {
+          const timeLeft = Math.ceil(puzzle?.timeRemaining ?? 0);
+          const mistakes = puzzle?.mistakes ?? 0;
+          const score = Math.max(100, 1000 + timeLeft * 15 - mistakes * 75);
+          this.dom.completeStats.textContent = `SCORE ${score}  ·  TIME ${timeLeft}s  ·  MISTAKES ${mistakes}`;
+        }
         updateOverlay(this.dom.complete);
       },
+      update: (dt) => {
+        this.ambientTime += dt;
+        this._updatePulses(dt);
+      },
+      render: (ctx) => {
+        this._renderBackground(ctx);
+        this.puzzles.render(ctx);
+        this._renderPulses(ctx);
+      },
+    });
+
+    this.states.register(GameStates.GAME_OVER, {
+      enter: () => updateOverlay(this.dom.gameover),
       update: (dt) => {
         this.ambientTime += dt;
         this._updatePulses(dt);
@@ -295,6 +323,15 @@ export class Game {
     document.getElementById('btn-replay')?.addEventListener('click', () => {
       this.puzzles.resetCurrent();
       this.states.change(GameStates.PLAYING);
+    });
+
+    document.getElementById('btn-retry')?.addEventListener('click', () => {
+      this.puzzles.resetCurrent();
+      this.states.change(GameStates.PLAYING);
+    });
+
+    document.getElementById('btn-gameover-menu')?.addEventListener('click', () => {
+      this.states.change(GameStates.MENU);
     });
 
     document.getElementById('btn-restart-all')?.addEventListener('click', () => {
