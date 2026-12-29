@@ -244,8 +244,10 @@ export class Game {
   }
 
   _bindEvents() {
-    this.puzzles.onPuzzleChange = (puzzle) => {
-      if (this.dom.puzzleName) this.dom.puzzleName.textContent = puzzle.title;
+    this.puzzles.onPuzzleChange = (puzzle, index, total) => {
+      if (this.dom.puzzleName) {
+        this.dom.puzzleName.textContent = `Stage ${index + 1}/${total} · ${puzzle.title}`;
+      }
       if (this.dom.hint) this.dom.hint.textContent = puzzle.hint;
     };
 
