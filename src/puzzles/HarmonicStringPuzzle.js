@@ -27,6 +27,7 @@ export class HarmonicStringPuzzle extends BasePuzzle {
       completionText: config.completionText ?? 'The monochord rings in pure harmonic proportion.',
     });
     this.tolerance = config.tolerance ?? 0.024;
+    this.tutorial = config.tutorial ?? false;
     this.stringDefs = config.stringDefs ?? [
       { name: 'Bass', baseFreq: 164.81, bridgeRatio: 0.2, targetRatio: 0.25, targetLabel: '1:4' },
       { name: 'Tenor', baseFreq: 220.0, bridgeRatio: 0.39, targetRatio: 0.5, targetLabel: '1:2' },
@@ -494,12 +495,18 @@ export class HarmonicStringPuzzle extends BasePuzzle {
       this.boardTop - 28
     );
 
-    // Status caption
-    ctx.fillStyle = allAligned ? '#67d5d8' : '#c9b896';
-    ctx.font = '14px "Segoe UI", sans-serif';
+    // Status caption / Guided Tutorial Banner
+    const tutorialMsg = !allAligned
+      ? 'Step 1 of 2 · Drag the brass bridge onto the glowing 1:2 node (or press A / D, ← / →).'
+      : 'Step 2 of 2 · Perfect! Sweep across the string or press Space to pluck the Octave.';
+
+    ctx.fillStyle = allAligned ? '#67d5d8' : '#f7dfa6';
+    ctx.font = this.tutorial ? '600 14px "Segoe UI", sans-serif' : '14px "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(
-      allAligned
+      this.tutorial
+        ? tutorialMsg
+        : allAligned
         ? 'All three strings resonate! Press Space or sweep across to complete.'
         : 'Drag each bridge to its cyan node, click pegs to tune tension, or click ruler ratios.',
       w / 2,

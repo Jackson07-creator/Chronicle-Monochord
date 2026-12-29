@@ -52,11 +52,12 @@ export class Game {
     this.puzzles
       .register(
         new HarmonicStringPuzzle({
-          id: 'ratio-octave',
-          title: 'I. The Octave Seal',
-          hint: 'Align the bridge to the 1:2 target node (drag or A/D, ←/→), then pluck with Space',
-          completionText: 'Pure octave resonance achieved (1:2).',
-          tolerance: 0.03,
+          id: 'level-1-first-manuscript',
+          title: 'Level 1 · The First Manuscript',
+          hint: 'Tutorial: Drag the bridge to the glowing 1:2 node, then press Space to pluck',
+          completionText: 'The First Manuscript resonates! You have mastered the Octave (1:2).',
+          tolerance: 0.04,
+          tutorial: true,
           stringDefs: [
             { name: 'Tenor', baseFreq: 220.0, bridgeRatio: 0.3, targetRatio: 0.5, targetLabel: '1:2' },
           ],
