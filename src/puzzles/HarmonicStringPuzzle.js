@@ -262,15 +262,18 @@ export class HarmonicStringPuzzle extends BasePuzzle {
       }
     }
 
-    // Smoothly interpolate bridge positions & decay string vibration
+    // Smoothly interpolate bridge positions & decay string vibration using live frequency
     const smooth = 1 - Math.exp(-16 * dt);
     for (const s of this.strings) {
       s.bridgeRatio += (s.targetBridgeRatio - s.bridgeRatio) * smooth;
       s.bridgeRatio = Math.max(0.08, Math.min(0.92, s.bridgeRatio));
 
       if (s.amplitude > 0.1) {
-        s.phase += dt * 38;
-        s.amplitude *= Math.pow(0.16, dt);
+        const leftFreq = this._getFrequency(s);
+        // Scale angular speed by real frequency ratio so shorter divisions vibrate visibly faster
+        const speedScale = Math.max(0.55, Math.min(2.6, leftFreq / 220));
+        s.phase += dt * 28 * speedScale;
+        s.amplitude *= Math.pow(0.18, dt);
       } else {
         s.amplitude = 0;
       }
@@ -360,24 +363,42 @@ export class HarmonicStringPuzzle extends BasePuzzle {
       ctx.textBaseline = 'middle';
       ctx.fillText(`${i + 1}`, this.startX - 28, s.y);
 
-      // Vibrating string (divided at bridge into resonant & muted portions)
-      ctx.beginPath();
-      const segments = 56;
-      for (let k = 0; k <= segments; k++) {
-        const u = k / segments;
-        const sx = this.startX + u * this.length;
-        const env = Math.sin(u * Math.PI);
-        const wave = Math.sin(u * Math.PI * (2 + i) + s.phase) * s.amplitude * env;
-        const sy = s.y + wave;
-        if (k === 0) ctx.moveTo(sx, sy);
-        else ctx.lineTo(sx, sy);
-      }
-      ctx.strokeStyle = s.aligned ? '#67d5d8' : isSelected ? '#f7dfa6' : '#c9a157';
-      ctx.lineWidth = isSelected ? 3.2 : 2.2;
-      ctx.shadowColor = s.aligned ? '#67d5d8' : '#e2be78';
-      ctx.shadowBlur = s.amplitude > 1 ? 14 : 4;
-      ctx.stroke();
-      ctx.shadowBlur = 0;
+      // Vibrating string split at bridgeX into two mathematically related standing-wave segments
+      const leftLen = Math.max(0.08, s.bridgeRatio);
+      const rightLen = Math.max(0.08, 1 - s.bridgeRatio);
+      // Complementary frequency ratio: right segment vibrates relative to leftLength / rightLength
+      const rightFreqRatio = leftLen / rightLen;
+      const leftHarmonic = Math.max(1, Math.min(4, Math.round(0.5 / leftLen)));
+      const rightHarmonic = Math.max(1, Math.min(4, Math.round(0.5 / rightLen)));
+      const leftAmp = s.amplitude;
+      const rightAmp = s.amplitude * Math.min(1, rightFreqRatio * 0.75 + 0.25);
+
+      const drawSegment = (x0, x1, phase, amp, harmonic, alpha, width) => {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        const segs = 32;
+        for (let k = 0; k <= segs; k++) {
+          const u = k / segs;
+          const sx = x0 + u * (x1 - x0);
+          const env = Math.sin(u * Math.PI);
+          const wave = Math.sin(u * Math.PI * harmonic) * Math.sin(phase) * amp * env;
+          const sy = s.y + wave;
+          if (k === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.strokeStyle = s.aligned ? '#67d5d8' : isSelected ? '#f7dfa6' : '#c9a157';
+        ctx.lineWidth = width;
+        ctx.shadowColor = s.aligned ? '#67d5d8' : '#e2be78';
+        ctx.shadowBlur = amp > 1 ? 14 : 4;
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      // Left (active) segment
+      drawSegment(this.startX, bridgeX, s.phase, leftAmp, leftHarmonic, 1.0, isSelected ? 3.2 : 2.3);
+      // Right (complementary) segment vibrating at its inverse-length frequency ratio
+      drawSegment(bridgeX, this.endX, s.phase * rightFreqRatio, rightAmp, rightHarmonic, 0.68, isSelected ? 2.4 : 1.8);
 
       // Interactive tuning pegs (anchor points)
       this._drawPeg(ctx, this.startX, s.y, s.pegAngleL, this.hoveredPeg?.index === i && this.hoveredPeg?.side === 'L');

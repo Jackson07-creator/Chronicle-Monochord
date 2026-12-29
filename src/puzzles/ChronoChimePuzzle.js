@@ -34,6 +34,13 @@ export class ChronoChimePuzzle extends BasePuzzle {
 
     this.time = 0;
     this.nextChime = 1;
+    this.context?.gravity?.reset();
+
+    // Dynamic weighted obstacle orbs that fall & slide with the current gravity direction
+    this.weights = [
+      { x: w * 0.41, y: h * 0.3, vx: 0, vy: 0, r: 18 },
+      { x: w * 0.72, y: h * 0.35, vx: 0, vy: 0, r: 18 },
+    ];
 
     // Static AABB harmonic pillars
     this.walls = [
@@ -53,14 +60,27 @@ export class ChronoChimePuzzle extends BasePuzzle {
     ];
   }
 
+  onKeyDown(code) {
+    // Pressing Space emits a harmonic pulse and counts as a valid player action for gravity rotation
+    if (code === 'Space') {
+      this.context?.emitPulse?.(this.orb.x, this.orb.y, '#67d5d8');
+      this.context?.audio?.playPluck(261.63, 0.5, 0.1);
+      this.context?.gravity?.recordAction();
+    }
+  }
+
   update(dt) {
     this.time += dt;
     const w = this.context.width;
     const h = this.context.height;
+    const gravity = this.context.gravity;
 
     // Oscillate the pendulum gate
     const gateTravel = h - 300;
     this.gate.y = 110 + ((Math.sin(this.time * 1.4) + 1) / 2) * gateTravel;
+
+    // Apply current gravity direction to the resonance orb
+    gravity?.apply(this.orb, dt, 240);
 
     // Keyboard movement vector
     const move = this.context.input.getMoveVector();
@@ -91,6 +111,35 @@ export class ChronoChimePuzzle extends BasePuzzle {
     this.orb.x += this.orb.vx * dt;
     this.orb.y += this.orb.vy * dt;
 
+    // Update dynamic weights under the exact same gravity direction
+    for (const weight of this.weights) {
+      gravity?.apply(weight, dt, 320);
+      weight.vx *= Math.pow(0.95, dt * 60);
+      weight.vy *= Math.pow(0.95, dt * 60);
+      weight.x += weight.vx * dt;
+      weight.y += weight.vy * dt;
+      CollisionSystem.clampCircleToBounds(weight, w, h, 36);
+      for (const wall of this.walls) {
+        CollisionSystem.resolveCircleAabb(weight, wall, 0.35);
+      }
+      CollisionSystem.resolveCircleAabb(weight, this.gate, 0.4);
+      // Circle-vs-circle bounce between player orb and weight
+      if (CollisionSystem.circleVsCircle(this.orb, weight)) {
+        const dx = weight.x - this.orb.x;
+        const dy = weight.y - this.orb.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const overlap = this.orb.r + weight.r - dist;
+        const nx = dx / dist;
+        const ny = dy / dist;
+        this.orb.x -= nx * overlap * 0.5;
+        this.orb.y -= ny * overlap * 0.5;
+        weight.x += nx * overlap * 0.5;
+        weight.y += ny * overlap * 0.5;
+        weight.vx += nx * 160;
+        weight.vy += ny * 160;
+      }
+    }
+
     // Resolve collisions with bounds, walls, and pendulum gate
     CollisionSystem.clampCircleToBounds(this.orb, w, h, 36);
     for (const wall of this.walls) {
@@ -101,6 +150,7 @@ export class ChronoChimePuzzle extends BasePuzzle {
     // Check circle-vs-circle collisions with chimes
     for (const chime of this.chimes) {
       if (!chime.hit && CollisionSystem.circleVsCircle(this.orb, chime)) {
+        gravity?.recordAction();
         if (chime.order === this.nextChime) {
           chime.hit = true;
           this.nextChime++;
@@ -164,6 +214,35 @@ export class ChronoChimePuzzle extends BasePuzzle {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(String(c.order), c.x, c.y);
+    }
+
+    // Dynamic gravity-affected brass weights
+    for (const weight of this.weights) {
+      ctx.beginPath();
+      ctx.arc(weight.x, weight.y, weight.r, 0, Math.PI * 2);
+      ctx.fillStyle = '#3b2b18';
+      ctx.fill();
+      ctx.strokeStyle = '#e2be78';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+
+    // Gravity compass & action countdown badge in top-right corner of the arena
+    const gravity = this.context.gravity;
+    if (gravity) {
+      const dir = gravity.direction;
+      ctx.fillStyle = 'rgba(20, 15, 10, 0.85)';
+      ctx.strokeStyle = 'rgba(218, 178, 92, 0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(w - 210, 50, 160, 34, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f7dfa6';
+      ctx.font = '600 12px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`GRAVITY ${dir.arrow} · ${gravity.progressInCycle}/5`, w - 130, 67);
     }
 
     // Player resonance orb

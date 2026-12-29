@@ -3,6 +3,7 @@ import { StateManager, GameStates } from './engine/StateManager.js';
 import { InputManager } from './engine/InputManager.js';
 import { CollisionSystem } from './engine/CollisionSystem.js';
 import { AudioSynth } from './engine/AudioSynth.js';
+import { GravitySystem } from './engine/GravitySystem.js';
 import { ManuscriptRenderer } from './engine/ManuscriptRenderer.js';
 import { PuzzleManager } from './puzzles/PuzzleManager.js';
 import { HarmonicStringPuzzle } from './puzzles/HarmonicStringPuzzle.js';
@@ -21,6 +22,16 @@ export class Game {
 
     this.input = new InputManager(canvas, this.width, this.height);
     this.audio = new AudioSynth();
+    this.gravity = new GravitySystem({
+      actionsPerShift: 5,
+      onShift: (dir) => {
+        this.audio.playChime(293.66, 0.9);
+        this.emitPulse(this.width / 2, this.height / 2, '#e2be78');
+        if (this.dom.hint) {
+          this.dom.hint.textContent = `Gravity shifted 90° clockwise → ${dir.name} ${dir.arrow}`;
+        }
+      },
+    });
     this.manuscript = new ManuscriptRenderer(this.width, this.height);
     this.states = new StateManager();
     this.pulses = [];
@@ -32,6 +43,7 @@ export class Game {
       height: this.height,
       input: this.input,
       audio: this.audio,
+      gravity: this.gravity,
       collisions: CollisionSystem,
       emitPulse: (x, y, color) => this.emitPulse(x, y, color),
     };
