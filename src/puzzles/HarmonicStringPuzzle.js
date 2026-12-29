@@ -48,6 +48,7 @@ export class HarmonicStringPuzzle extends BasePuzzle {
         baseFreq: 164.81, // E3
         tension: 1.0,
         bridgeRatio: 0.2,
+        targetBridgeRatio: 0.2,
         targetRatio: 0.25,
         targetLabel: '1/4',
         amplitude: 0,
@@ -62,6 +63,7 @@ export class HarmonicStringPuzzle extends BasePuzzle {
         baseFreq: 220.0, // A3
         tension: 1.0,
         bridgeRatio: 0.39,
+        targetBridgeRatio: 0.39,
         targetRatio: 0.5,
         targetLabel: '1/2',
         amplitude: 0,
@@ -76,6 +78,7 @@ export class HarmonicStringPuzzle extends BasePuzzle {
         baseFreq: 329.63, // E4
         tension: 1.0,
         bridgeRatio: 0.84,
+        targetBridgeRatio: 0.84,
         targetRatio: 0.75,
         targetLabel: '3/4',
         amplitude: 0,
@@ -136,6 +139,7 @@ export class HarmonicStringPuzzle extends BasePuzzle {
       const mx = this._ratioToX(m.ratio);
       if (CollisionSystem.pointInCircle(x, y, mx, this.rulerY, 20)) {
         const s = this.strings[this.selectedString];
+        s.targetBridgeRatio = m.ratio;
         s.bridgeRatio = m.ratio;
         this._checkAlignment();
         this.pluckString(this.selectedString, 30);
@@ -199,15 +203,23 @@ export class HarmonicStringPuzzle extends BasePuzzle {
       }
     }
 
-    // Dragging a bridge
+    // Dragging a bridge with collision boundaries and magnetic snapping
     if (this.dragging?.type === 'bridge') {
       const s = this.strings[this.dragging.stringIndex];
-      s.bridgeRatio = this._xToRatio(x);
+      let next = this._xToRatio(x);
       // Soft magnetic snap to target node
-      if (Math.abs(s.bridgeRatio - s.targetRatio) < 0.018) {
-        s.bridgeRatio = s.targetRatio;
+      if (Math.abs(next - s.targetRatio) < 0.02) {
+        next = s.targetRatio;
+      } else {
+        // Snap gently to nearby pure harmonic ruler ratios
+        for (const m of RATIO_MARKERS) {
+          if (Math.abs(next - m.ratio) < 0.012) {
+            next = m.ratio;
+            break;
+          }
+        }
       }
-      this._checkAlignment();
+      s.targetBridgeRatio = Math.max(0.08, Math.min(0.92, next));
       return;
     }
 
@@ -230,6 +242,14 @@ export class HarmonicStringPuzzle extends BasePuzzle {
   }
 
   onKeyDown(code) {
+    if (code === 'ArrowUp' || code === 'KeyW') {
+      this.selectedString = (this.selectedString + this.strings.length - 1) % this.strings.length;
+      return;
+    }
+    if (code === 'ArrowDown' || code === 'KeyS') {
+      this.selectedString = (this.selectedString + 1) % this.strings.length;
+      return;
+    }
     if (code === 'Digit1') this.pluckString(0, 32);
     if (code === 'Digit2') this.pluckString(1, 32);
     if (code === 'Digit3') this.pluckString(2, 32);
@@ -237,7 +257,30 @@ export class HarmonicStringPuzzle extends BasePuzzle {
   }
 
   update(dt) {
+    // Keyboard sliding for the selected bridge (A/D or Left/Right; Shift for fine tuning)
+    const input = this.context?.input;
+    const active = this.strings[this.selectedString];
+    if (input && active && !this.dragging) {
+      const moveLeft = input.isKeyDown('ArrowLeft') || input.isKeyDown('KeyA');
+      const moveRight = input.isKeyDown('ArrowRight') || input.isKeyDown('KeyD');
+      if (moveLeft || moveRight) {
+        const fine = input.isKeyDown('ShiftLeft') || input.isKeyDown('ShiftRight');
+        const speed = fine ? 0.14 : 0.42;
+        const dir = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
+        active.targetBridgeRatio = Math.max(0.08, Math.min(0.92, active.targetBridgeRatio + dir * speed * dt));
+        // Gentle snap when very close to target ratio while moving slowly
+        if (Math.abs(active.targetBridgeRatio - active.targetRatio) < (fine ? 0.008 : 0.004)) {
+          active.targetBridgeRatio = active.targetRatio;
+        }
+      }
+    }
+
+    // Smoothly interpolate bridge positions & decay string vibration
+    const smooth = 1 - Math.exp(-16 * dt);
     for (const s of this.strings) {
+      s.bridgeRatio += (s.targetBridgeRatio - s.bridgeRatio) * smooth;
+      s.bridgeRatio = Math.max(0.08, Math.min(0.92, s.bridgeRatio));
+
       if (s.amplitude > 0.1) {
         s.phase += dt * 38;
         s.amplitude *= Math.pow(0.16, dt);
@@ -245,6 +288,8 @@ export class HarmonicStringPuzzle extends BasePuzzle {
         s.amplitude = 0;
       }
     }
+
+    this._checkAlignment();
   }
 
   render(ctx) {
