@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Chronicle Monochord</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <div id="app">
     <header class="hud-bar">
@@ -57,7 +59,8 @@
             <span></span><em>✦</em><span></span>
           </div>
           <p class="subtitle manuscript-subtitle">
-            <span class="drop-cap">T</span>une the sacred strings, align the golden bridges, and awaken the echoes sealed within the parchment.
+            <span class="drop-cap">T</span>une the sacred strings, align the golden bridges, and awaken the echoes
+            sealed within the parchment.
           </p>
 
           <nav class="menu-buttons" aria-label="Main Menu">
@@ -99,7 +102,8 @@
             </label>
             <label class="setting-row">
               <span>Master Volume</span>
-              <input id="setting-volume" type="range" min="0" max="100" value="80" style="width: 140px; accent-color: #8b1e1e;" />
+              <input id="setting-volume" type="range" min="0" max="100" value="80"
+                style="width: 140px; accent-color: #8b1e1e;" />
             </label>
             <label class="setting-row">
               <span>Golden Candlelight Glow</span>
@@ -136,14 +140,16 @@
               <span class="howto-glyph">I</span>
               <div>
                 <strong>Tune the String</strong>
-                <p>Drag brass bridges onto glowing ratio nodes, then sweep across the string or press <kbd>Space</kbd> to pluck.</p>
+                <p>Drag brass bridges onto glowing ratio nodes, then sweep across the string or press <kbd>Space</kbd>
+                  to pluck.</p>
               </div>
             </div>
             <div class="howto-item">
               <span class="howto-glyph">II</span>
               <div>
                 <strong>Guide the Resonance Orb</strong>
-                <p>Use <kbd>WASD</kbd> / <kbd>↑↓←→</kbd> or hold the mouse to navigate gates and strike chimes in order.</p>
+                <p>Use <kbd>WASD</kbd> / <kbd>↑↓←→</kbd> or hold the mouse to navigate gates and strike chimes in order.
+                </p>
               </div>
             </div>
             <div class="howto-item">
@@ -180,7 +186,9 @@
           <p class="eyebrow">HARMONY RESTORED · YOU WIN</p>
           <h2 id="complete-title">Level Complete</h2>
           <p id="complete-subtitle" class="subtitle">The string resonates in pure ratio.</p>
-          <p id="complete-stats" class="subtitle" style="color: var(--gold-bright); font-family: ui-monospace, monospace; font-size: 0.88rem; margin-top: -12px;"></p>
+          <p id="complete-stats" class="subtitle"
+            style="color: var(--gold-bright); font-family: ui-monospace, monospace; font-size: 0.88rem; margin-top: -12px;">
+          </p>
           <div class="overlay-actions">
             <button id="btn-next" class="btn btn-primary">Continue to Next Level</button>
             <button id="btn-replay" class="btn">Replay</button>
@@ -209,7 +217,9 @@
           <p class="subtitle">
             You have mastered every harmonic ratio of the Monochord.
           </p>
-          <p id="victory-stats" class="subtitle" style="color: var(--gold-bright); font-family: ui-monospace, monospace; font-size: 0.9rem; margin-top: -12px;"></p>
+          <p id="victory-stats" class="subtitle"
+            style="color: var(--gold-bright); font-family: ui-monospace, monospace; font-size: 0.9rem; margin-top: -12px;">
+          </p>
           <div class="overlay-actions">
             <button id="btn-restart-all" class="btn btn-primary">Play Again</button>
             <button id="btn-victory-menu" class="btn">Main Menu</button>
@@ -221,4 +231,5 @@
 
   <script type="module" src="src/main.js"></script>
 </body>
+
 </html>
