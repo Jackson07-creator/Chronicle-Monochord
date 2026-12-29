@@ -3,6 +3,7 @@ import { StateManager, GameStates } from './engine/StateManager.js';
 import { InputManager } from './engine/InputManager.js';
 import { CollisionSystem } from './engine/CollisionSystem.js';
 import { AudioSynth } from './engine/AudioSynth.js';
+import { ManuscriptRenderer } from './engine/ManuscriptRenderer.js';
 import { PuzzleManager } from './puzzles/PuzzleManager.js';
 import { HarmonicStringPuzzle } from './puzzles/HarmonicStringPuzzle.js';
 import { ChronoChimePuzzle } from './puzzles/ChronoChimePuzzle.js';
@@ -20,6 +21,7 @@ export class Game {
 
     this.input = new InputManager(canvas, this.width, this.height);
     this.audio = new AudioSynth();
+    this.manuscript = new ManuscriptRenderer(this.width, this.height);
     this.states = new StateManager();
     this.pulses = [];
     this.ambientTime = 0;
@@ -334,50 +336,11 @@ export class Game {
   }
 
   _renderBackground(ctx) {
-    ctx.save();
-    // Deep slate gradient
-    const grad = ctx.createRadialGradient(
-      this.width / 2,
-      this.height * 0.45,
-      80,
-      this.width / 2,
-      this.height / 2,
-      this.width * 0.65
-    );
-    grad.addColorStop(0, '#141b28');
-    grad.addColorStop(1, '#0b0e14');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, this.width, this.height);
-
-    // Subtle astrolabe grid lines
-    ctx.strokeStyle = 'rgba(212, 175, 106, 0.05)';
-    ctx.lineWidth = 1;
-    const step = 64;
-    for (let x = step; x < this.width; x += step) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, this.height);
-      ctx.stroke();
-    }
-    for (let y = step; y < this.height; y += step) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(this.width, y);
-      ctx.stroke();
-    }
-
-    // Slow decorative resonance rings in the background
-    ctx.strokeStyle = 'rgba(212, 175, 106, 0.06)';
-    for (let i = 1; i <= 3; i++) {
-      const r = 140 * i + Math.sin(this.ambientTime * 0.6 + i) * 6;
-      ctx.beginPath();
-      ctx.arc(this.width / 2, this.height / 2, r, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.restore();
+    this.manuscript.render(ctx);
   }
 
   update(dt) {
+    this.manuscript.update(dt);
     this.states.update(dt);
     this.input.endFrame();
   }
